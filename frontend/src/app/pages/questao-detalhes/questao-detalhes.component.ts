@@ -165,12 +165,17 @@ export class QuestaoDetalhesComponent implements OnInit {
   // Modal de comentarios
   public modalResolucaoId = signal<number | null>(null);
   public modalAutorNome = signal<string>('');
+  public modalResolucao = signal<Resolucao | null>(null);
 
-  // Verifica se o usuario autenticado e o autor da questao
+  // Verifica se o usuario autenticado e o autor da questao (compara por username ou id)
   public isAutor = computed(() => {
     const q = this.questao();
     const u = this.authService.currentUser();
-    return !!(q && u && q.autor && q.autor.id === u.id);
+    if (!q || !u || !q.autor) return false;
+    if (q.autor.username && u.username && q.autor.username === u.username) {
+      return true;
+    }
+    return q.autor.id != null && u.id != null && q.autor.id === u.id;
   });
 
   // ==========================================
@@ -248,6 +253,7 @@ export class QuestaoDetalhesComponent implements OnInit {
     this.selectedPdfFile.set(null);
     this.editorComplexoAberto.set(false);
     this.modalResolucaoId.set(null);
+    this.modalResolucao.set(null);
     this.isUpvotedQuestao.set(false);
     this.abaAtivaEsquerda.set('enunciado');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -317,9 +323,29 @@ export class QuestaoDetalhesComponent implements OnInit {
     const novoStatus = !q.solucionada;
     this.questaoService.alternarSolucionada(q.id, novoStatus).subscribe({
       next: (atualizada) => {
-        this.questao.update(atual => atual ? { ...atual, solucionada: atualizada.solucionada } : null);
+        this.questao.update(atual => atual ? {
+          ...atual,
+          solucionada: atualizada.solucionada,
+          resolucaoAceitaId: atualizada.resolucaoAceitaId ?? null
+        } : null);
       },
-      error: () => alert('Erro ao alterar status da questao.')
+      error: () => alert('Erro ao alterar status da questão.')
+    });
+  }
+
+  public alternarResolucaoAceita(res: Resolucao): void {
+    const q = this.questao();
+    if (!q || !this.isAutor()) return;
+
+    this.questaoService.selecionarResolucaoAceita(q.id, res.id).subscribe({
+      next: (atualizada) => {
+        this.questao.update(atual => atual ? {
+          ...atual,
+          solucionada: atualizada.solucionada,
+          resolucaoAceitaId: atualizada.resolucaoAceitaId ?? null
+        } : null);
+      },
+      error: () => alert('Não foi possível definir esta resolução como solução aceita.')
     });
   }
 
@@ -498,7 +524,8 @@ export class QuestaoDetalhesComponent implements OnInit {
       await exportarResolucaoPdf(conteudoParaExportar, {
         titulo: q?.titulo || 'Resolução Probend',
         autor: autorNome,
-        subtitulo: q?.materia
+        subtitulo: q?.materia,
+        data: res.dataCriacao
       });
     } catch (err) {
       console.error('Erro ao gerar PDF da resolução:', err);
@@ -509,6 +536,7 @@ export class QuestaoDetalhesComponent implements OnInit {
   public abrirModalComentarios(res: Resolucao): void {
     this.modalResolucaoId.set(res.id);
     this.modalAutorNome.set(res.autor?.nome || res.autor?.username || 'Membro do Lab');
+    this.modalResolucao.set(res);
   }
 
   public fecharModalComentarios(): void {
@@ -516,13 +544,20 @@ export class QuestaoDetalhesComponent implements OnInit {
     if (id) {
       this.questaoService.listarComentarios(id).subscribe({
         next: (coms) => {
+          const total = this.contarComentariosRecursivo(coms);
           this.resolucoes.update(lista =>
-            lista.map(r => r.id === id ? { ...r, qtdComentarios: coms.length } : r)
+            lista.map(r => r.id === id ? { ...r, qtdComentarios: total } : r)
           );
         }
       });
     }
     this.modalResolucaoId.set(null);
+    this.modalResolucao.set(null);
+  }
+
+  private contarComentariosRecursivo(lista: any[]): number {
+    if (!lista || lista.length === 0) return 0;
+    return lista.reduce((acc, c) => acc + 1 + this.contarComentariosRecursivo(c.respostas || []), 0);
   }
 
   public alterarOrdenacao(ord: 'upvotes' | 'recentes'): void {

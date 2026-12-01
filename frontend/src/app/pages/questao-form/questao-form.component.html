@@ -127,12 +127,9 @@
         <label class="form-label" for="linguagemCodigo">Linguagem de Programacao</label>
         <select id="linguagemCodigo" class="input-field select-field" formControlName="linguagemCodigo">
           <option value="">Nenhuma (Apenas texto)</option>
-          <option value="java">Java</option>
-          <option value="python">Python</option>
-          <option value="javascript">JavaScript / TypeScript</option>
-          <option value="cpp">C / C++</option>
-          <option value="csharp">C#</option>
-          <option value="sql">SQL</option>
+          @for (lang of linguagens; track lang.valor) {
+            <option [value]="lang.valor">{{ lang.rotulo }}</option>
+          }
         </select>
       </div>
 
@@ -179,12 +176,24 @@
       }
     </div>
 
+    <!-- Anexo de PDF Genérico (arquivo do computador do usuário) -->
+    <div class="form-group secao-upload">
+      <app-pdf-upload-field
+        inputId="arquivo-pdf-questao"
+        [pdfUrl]="form.value.anexoPdfUrl || ''"
+        [disabled]="salvando()"
+        (pdfUrlChange)="onPdfUrlChange($event)"
+        (uploadingChange)="enviandoPdf.set($event)"
+        (feedback)="onPdfFeedback($event)"
+      ></app-pdf-upload-field>
+    </div>
+
     <div class="form-acoes">
       <a routerLink="/" class="btn btn-secondary">Cancelar</a>
       <button
         type="submit"
         class="btn btn-primary btn-salvar"
-        [disabled]="salvando() || enviandoImagem() || form.invalid"
+        [disabled]="salvando() || enviandoImagem() || enviandoPdf() || form.invalid"
       >
         @if (salvando()) {
           <span class="spinner-sm"></span>

@@ -19,33 +19,14 @@
 
     <!-- Ações no topo direito -->
     @if (questao(); as q) {
-      <div class="topo-acoes">
-        @if (isAutor()) {
-          <a
-            [routerLink]="['/questoes', q.id, 'editar']"
-            class="btn-editar-questao"
-            title="Editar informações da questão"
-          >
-            Editar
-          </a>
-
-          <button
-            type="button"
-            (click)="alternarStatusSolucionada()"
-            class="btn-status-toggle"
-            [class.btn-status-desmarcar]="q.solucionada"
-          >
-            {{ q.solucionada ? 'Desmarcar Solucionada' : 'Marcar como Solucionada' }}
-          </button>
-        }
-      </div>
+      <div class="topo-acoes"></div>
     }
   </header>
 
   <!-- Estados de carregamento e erro -->
   @if (loading()) {
     <div class="estado-carregando">
-      <span class="simbolo-loading">∫</span>
+      <img src="/algor_logo.svg" alt="Algor" class="simbolo-loading algor-logo-amber algor-logo-loader" style="width: 68px; height: 68px;" />
       <p>Carregando demonstração técnica da questão...</p>
     </div>
   } @else if (erro()) {
@@ -115,7 +96,9 @@
               [questao]="q"
               [isUpvoted]="isUpvotedQuestao()"
               [upvotesCount]="upvotesCount()"
+              [isAutor]="isAutor()"
               (upvote)="darUpvoteQuestao()"
+              (alternarSolucionada)="alternarStatusSolucionada()"
             ></app-questao-enunciado-artigo>
           </div>
         }
@@ -128,10 +111,13 @@
               [resolucoesOrdenadas]="resolucoesOrdenadas()"
               [ordenacao]="ordenacaoResolucoes()"
               [meusUpvotesResolucoes]="meusUpvotesResolucoes()"
+              [isAutorQuestao]="isAutor()"
+              [resolucaoAceitaId]="q.resolucaoAceitaId ?? null"
               (alterarOrdenacao)="alterarOrdenacao($event)"
               (upvoteResolucao)="darUpvoteResolucao($event)"
               (abrirComentarios)="abrirModalComentarios($event)"
               (baixarPdf)="baixarResolucaoPdf($event)"
+              (marcarSolucaoAceita)="alternarResolucaoAceita($event)"
             ></app-questao-resolucoes-lista>
           </div>
         }
@@ -179,6 +165,7 @@
     <app-comentario-modal
       [resolucaoId]="resId"
       [nomeAutorResolucao]="modalAutorNome()"
+      [resolucao]="modalResolucao()"
       (fechar)="fecharModalComentarios()"
     ></app-comentario-modal>
   }

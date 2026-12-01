@@ -3,11 +3,15 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { QuestaoService } from '../../services/questao.service';
 import { Questao } from '../../models/questao.model';
+import { EditorComplexoCriacaoComponent } from '../editor-complexo/editor-complexo-criacao/editor-complexo-criacao.component';
+import { RespostaEditorComplexo } from '../editor-complexo/editor-complexo.component';
+import { PdfUploadFieldComponent, PdfUploadFeedback } from '../pdf-upload-field/pdf-upload-field.component';
+import { LINGUAGENS_SUPORTADAS } from '../../utils/prism-highlight.util';
 
 @Component({
   selector: 'app-questao-edit-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, EditorComplexoCriacaoComponent, PdfUploadFieldComponent],
   templateUrl: './questao-edit-modal.component.html',
   styleUrl: './questao-edit-modal.component.css'
 })
@@ -19,6 +23,7 @@ export class QuestaoEditModalComponent implements OnInit, OnChanges {
   @Output() salvarSucesso = new EventEmitter<Questao>();
 
   private readonly questaoService = inject(QuestaoService);
+  public readonly linguagens = LINGUAGENS_SUPORTADAS;
 
   // Form states
   public enunciado = signal<string>('');
@@ -29,11 +34,14 @@ export class QuestaoEditModalComponent implements OnInit, OnChanges {
   public trechoCodigo = signal<string>('');
   public linguagemCodigo = signal<string>('');
   public imagemUrl = signal<string>('');
+  public anexoPdfUrl = signal<string>('');
 
   // Status states
   public salvando = signal<boolean>(false);
   public melhorandoIA = signal<boolean>(false);
   public enviandoImagem = signal<boolean>(false);
+  public enviandoPdf = signal<boolean>(false);
+  public editorComplexoAberto = signal<boolean>(false);
   public mensagemFeedback = signal<{ tipo: 'sucesso' | 'erro' | 'info'; texto: string } | null>(null);
 
   ngOnInit(): void {
@@ -56,7 +64,23 @@ export class QuestaoEditModalComponent implements OnInit, OnChanges {
     this.trechoCodigo.set(this.questao.trechoCodigo || '');
     this.linguagemCodigo.set(this.questao.linguagemCodigo || '');
     this.imagemUrl.set(this.questao.imagemUrl || '');
+    this.anexoPdfUrl.set(this.questao.anexoPdfUrl || '');
     this.mensagemFeedback.set(null);
+  }
+
+  public abrirEditorComplexo(): void {
+    this.editorComplexoAberto.set(true);
+  }
+
+  public aplicarPeloEditor(dados: RespostaEditorComplexo): void {
+    this.enunciado.set(dados.conteudo || '');
+    this.trechoCodigo.set(dados.trechoCodigo || '');
+    this.linguagemCodigo.set(dados.linguagemCodigo || '');
+    this.editorComplexoAberto.set(false);
+  }
+
+  public onPdfFeedback(ev: PdfUploadFeedback): void {
+    this.exibirMensagem(ev.tipo, ev.texto);
   }
 
   public handleMelhorarEnunciadoIA(): void {
@@ -140,7 +164,8 @@ export class QuestaoEditModalComponent implements OnInit, OnChanges {
       fonte: (this.fonte() || '').trim(),
       trechoCodigo: (this.trechoCodigo() || '').trim(),
       linguagemCodigo: (this.linguagemCodigo() || '').trim(),
-      imagemUrl: (this.imagemUrl() || '').trim()
+      imagemUrl: (this.imagemUrl() || '').trim(),
+      anexoPdfUrl: (this.anexoPdfUrl() || '').trim()
     };
 
     this.questaoService.atualizar(this.questao.id, payload).subscribe({

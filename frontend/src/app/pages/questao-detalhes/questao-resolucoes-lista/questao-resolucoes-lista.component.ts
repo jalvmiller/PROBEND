@@ -4,11 +4,13 @@ import { Resolucao } from '../../../models/questao.model';
 import { KatexDirective } from '../../../directives/katex.directive';
 import { AvatarComponent } from '../../../components/avatar/avatar.component';
 import { IconComponent } from '../../../components/icon/icon.component';
+import { PrismHighlightPipe } from '../../../pipes/prism-highlight.pipe';
+import { normalizarLinguagemPrism } from '../../../utils/prism-highlight.util';
 
 @Component({
   selector: 'app-questao-resolucoes-lista',
   standalone: true,
-  imports: [CommonModule, KatexDirective, AvatarComponent, IconComponent],
+  imports: [CommonModule, KatexDirective, AvatarComponent, IconComponent, PrismHighlightPipe],
   templateUrl: './questao-resolucoes-lista.component.html',
   styleUrl: './questao-resolucoes-lista.component.css'
 })
@@ -26,11 +28,18 @@ export class QuestaoResolucoesListaComponent {
 
   @Input() ordenacao: 'upvotes' | 'recentes' = 'upvotes';
   @Input() meusUpvotesResolucoes: number[] = [];
+  @Input() isAutorQuestao: boolean = false;
+  @Input() resolucaoAceitaId: number | null = null;
 
   @Output() alterarOrdenacao = new EventEmitter<'upvotes' | 'recentes'>();
   @Output() upvoteResolucao = new EventEmitter<Resolucao>();
   @Output() abrirComentarios = new EventEmitter<Resolucao>();
   @Output() baixarPdf = new EventEmitter<Resolucao>();
+  @Output() marcarSolucaoAceita = new EventEmitter<Resolucao>();
+
+  public linguagemNormalizada(res: Resolucao): string {
+    return normalizarLinguagemPrism(res.linguagemCodigo);
+  }
 
   // Termo da pesquisa
   public termoBusca = signal<string>('');

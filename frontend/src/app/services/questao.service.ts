@@ -61,6 +61,20 @@ export class QuestaoService {
   }
 
   /**
+   * Seleciona (ou desmarca em toggle) a resolução que solucionou a questão (apenas autor)
+   */
+  public selecionarResolucaoAceita(questaoId: number | string, resolucaoId: number): Observable<Questao> {
+    return this.http.put<Questao>(`${this.baseUrl}/${questaoId}/resolucao-aceita/${resolucaoId}`, {});
+  }
+
+  /**
+   * Remove a seleção de resolução aceita da questão
+   */
+  public removerResolucaoAceita(questaoId: number | string): Observable<Questao> {
+    return this.http.delete<Questao>(`${this.baseUrl}/${questaoId}/resolucao-aceita`);
+  }
+
+  /**
    * Toggle de upvote na questão
    */
   public upvote(id: number | string): Observable<UpvoteResponse> {
@@ -94,9 +108,7 @@ export class QuestaoService {
   public uploadArquivoPdf(file: File): Observable<{ url: string }> {
     const formData = new FormData();
     formData.append('file', file);
-    // Assumindo que a rota do backend para arquivo geral seja semelhante à de upload de imagem
-    // Por enquanto usamos /api/midia/upload-arquivo (a ser criada no backend)
-    return this.http.post<{ url: string }>('/api/midia/upload-arquivo', formData);
+    return this.http.post<{ url: string }>('/api/midia/upload-pdf', formData);
   }
 
   /**

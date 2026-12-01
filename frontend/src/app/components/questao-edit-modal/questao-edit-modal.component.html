@@ -29,19 +29,30 @@
             <label class="campo-label" for="enunciado-input">
               Enunciado da Questão <span class="obrigatorio">*</span>
             </label>
-            <button
-              type="button"
-              class="btn-ia-aprimorar"
-              (click)="handleMelhorarEnunciadoIA()"
-              [disabled]="melhorandoIA() || salvando()"
-              title="Aprimora expressões matemáticas em LaTeX e clareza do enunciado com IA"
-            >
-              @if (melhorandoIA()) {
-                <span class="ia-spinner">∫</span> Aprimorando com IA...
-              } @else {
-                <span class="ia-icone">🪄</span> Melhorar com IA
-              }
-            </button>
+            <div style="display: flex; gap: 0.45rem; align-items: center;">
+              <button
+                type="button"
+                class="btn-ia-aprimorar"
+                (click)="abrirEditorComplexo()"
+                [disabled]="salvando()"
+                title="Abrir Editor Complexo com MathLive, KaTeX e Código"
+              >
+                <span>⛶ Editor Complexo</span>
+              </button>
+              <button
+                type="button"
+                class="btn-ia-aprimorar"
+                (click)="handleMelhorarEnunciadoIA()"
+                [disabled]="melhorandoIA() || salvando()"
+                title="Aprimora expressões matemáticas em LaTeX e clareza do enunciado com IA"
+              >
+                @if (melhorandoIA()) {
+                  <img src="/algor_logo.svg" alt="Algor" class="ia-spinner algor-logo-amber" style="width: 20px; height: 20px;" /> Aprimorando com IA...
+                } @else {
+                  <span class="ia-icone">🪄</span> Melhorar com IA
+                }
+              </button>
+            </div>
           </div>
           <textarea
             id="enunciado-input"
@@ -170,16 +181,22 @@
             name="linguagemCodigo"
           >
             <option value="">Texto Simples / Pseudocódigo</option>
-            <option value="javascript">JavaScript</option>
-            <option value="python">Python</option>
-            <option value="java">Java</option>
-            <option value="c">C</option>
-            <option value="cpp">C++</option>
-            <option value="csharp">C#</option>
-            <option value="sql">SQL</option>
-            <option value="rust">Rust</option>
-            <option value="go">Go</option>
+            @for (lang of linguagens; track lang.valor) {
+              <option [value]="lang.valor">{{ lang.rotulo }}</option>
+            }
           </select>
+        </div>
+
+        <!-- Anexo de PDF Genérico da Questão -->
+        <div class="campo-grupo">
+          <app-pdf-upload-field
+            inputId="edit-pdf-upload"
+            [pdfUrl]="anexoPdfUrl()"
+            [disabled]="salvando()"
+            (pdfUrlChange)="anexoPdfUrl.set($event)"
+            (uploadingChange)="enviandoPdf.set($event)"
+            (feedback)="onPdfFeedback($event)"
+          ></app-pdf-upload-field>
         </div>
 
         <!-- Rodapé com Botões de Ação -->
@@ -195,7 +212,7 @@
           <button
             type="submit"
             class="btn-salvar"
-            [disabled]="salvando()"
+            [disabled]="salvando() || enviandoImagem() || enviandoPdf()"
           >
             @if (salvando()) {
               Salvando alterações...
@@ -207,4 +224,18 @@
       </form>
     </div>
   </div>
+
+  <!-- Editor Complexo em Tela Cheia para Edição da Questão -->
+  @if (editorComplexoAberto()) {
+    <app-editor-complexo-criacao
+      [tituloQuestao]="questao.titulo || 'Editar Questão'"
+      [materiaQuestao]="materia()"
+      [isEdicao]="true"
+      [conteudoInicial]="enunciado()"
+      [codigoInicial]="trechoCodigo()"
+      [linguagemInicial]="linguagemCodigo() || 'java'"
+      (fechar)="editorComplexoAberto.set(false)"
+      (publicar)="aplicarPeloEditor($event)"
+    ></app-editor-complexo-criacao>
+  }
 }

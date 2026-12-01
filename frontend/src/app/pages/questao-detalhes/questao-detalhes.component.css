@@ -10,8 +10,8 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  height: 100vh;
-  min-height: 580px;
+  min-height: 100vh;
+  height: auto;
   box-sizing: border-box;
 }
 
@@ -108,8 +108,9 @@
 .split-container {
   display: flex;
   flex: 1;
-  min-height: 0;
-  overflow: hidden;
+  min-height: calc(100vh - 140px);
+  align-items: stretch;
+  overflow: visible;
   position: relative;
   gap: 0;
 }

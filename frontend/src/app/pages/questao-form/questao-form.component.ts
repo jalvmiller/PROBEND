@@ -8,11 +8,13 @@ import { KatexDirective } from '../../directives/katex.directive';
 import { CopilotoGeminiComponent } from '../../components/copiloto-gemini/copiloto-gemini.component';
 import { EditorComplexoCriacaoComponent } from '../../components/editor-complexo/editor-complexo-criacao/editor-complexo-criacao.component';
 import { RespostaEditorComplexo } from '../../components/editor-complexo/editor-complexo.component';
+import { PdfUploadFieldComponent, PdfUploadFeedback } from '../../components/pdf-upload-field/pdf-upload-field.component';
+import { LINGUAGENS_SUPORTADAS } from '../../utils/prism-highlight.util';
 
 @Component({
   selector: 'app-questao-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, KatexDirective, CopilotoGeminiComponent, EditorComplexoCriacaoComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, KatexDirective, CopilotoGeminiComponent, EditorComplexoCriacaoComponent, PdfUploadFieldComponent],
   templateUrl: './questao-form.component.html',
   styleUrl: './questao-form.component.css',
 })
@@ -34,11 +36,15 @@ export class QuestaoFormComponent implements OnInit {
     fonte: [''],
     trechoCodigo: [''],
     linguagemCodigo: [''],
-    imagemUrl: ['']
+    imagemUrl: [''],
+    anexoPdfUrl: ['']
   });
+
+  public readonly linguagens = LINGUAGENS_SUPORTADAS;
 
   // Estados de Upload e Salvamento
   public enviandoImagem = signal<boolean>(false);
+  public enviandoPdf = signal<boolean>(false);
   public salvando = signal<boolean>(false);
   public erro = signal<string>('');
   
@@ -81,11 +87,22 @@ export class QuestaoFormComponent implements OnInit {
           fonte: q.fonte || '',
           trechoCodigo: q.trechoCodigo || '',
           linguagemCodigo: q.linguagemCodigo || '',
-          imagemUrl: q.imagemUrl || ''
+          imagemUrl: q.imagemUrl || '',
+          anexoPdfUrl: q.anexoPdfUrl || ''
         });
       },
       error: () => this.erro.set('Erro ao carregar dados da questao para edicao.'),
     });
+  }
+
+  public onPdfUrlChange(url: string): void {
+    this.form.patchValue({ anexoPdfUrl: url });
+  }
+
+  public onPdfFeedback(ev: PdfUploadFeedback): void {
+    if (ev.tipo === 'erro') {
+      alert(ev.texto);
+    }
   }
 
   public onFileSelected(event: Event): void {

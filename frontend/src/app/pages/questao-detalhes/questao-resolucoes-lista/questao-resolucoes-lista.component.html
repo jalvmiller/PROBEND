@@ -106,7 +106,11 @@
   } @else {
     <div class="lista-cards-resolucoes">
       @for (res of resolucoesExibidas(); track res.id) {
-        <article class="card-resolucao" [class.recolhido]="isRecolhido(res.id)">
+        <article
+          class="card-resolucao"
+          [class.recolhido]="isRecolhido(res.id)"
+          [class.solucao-aceita]="resolucaoAceitaId === res.id"
+        >
           <div class="res-topo">
             <div class="res-autor-detalhes">
               <app-avatar
@@ -114,9 +118,16 @@
                 tamanho="mini"
               ></app-avatar>
               <div class="res-nome-data">
-                <span class="res-nome">
-                  {{ res.autor?.nome || res.autor?.username }}
-                </span>
+                <div class="res-nome-linha">
+                  <span class="res-nome">
+                    {{ res.autor?.nome || res.autor?.username }}
+                  </span>
+                  @if (resolucaoAceitaId === res.id) {
+                    <span class="badge-solucao-aceita" title="Selecionada pelo autor da questão como solução">
+                      ✓ Solução Aceita
+                    </span>
+                  }
+                </div>
                 @if (res.dataCriacao || res.criadoEm) {
                   <span class="res-data">
                     {{ res.dataCriacao || res.criadoEm | date: 'dd/MM/yyyy HH:mm' }}
@@ -126,6 +137,19 @@
             </div>
 
             <div class="res-acoes-botoes">
+              <!-- Autor da questão pode escolher esta resolução como a solução aceita -->
+              @if (isAutorQuestao) {
+                <button
+                  type="button"
+                  (click)="marcarSolucaoAceita.emit(res)"
+                  class="btn-aceitar-solucao"
+                  [class.aceita]="resolucaoAceitaId === res.id"
+                  [title]="resolucaoAceitaId === res.id ? 'Desmarcar como solução aceita' : 'Selecionar como resolução que solucionou a questão'"
+                >
+                  {{ resolucaoAceitaId === res.id ? '✓ Solução aceita' : '✓ Aceitar' }}
+                </button>
+              }
+
               <!-- Upvote na Resolução -->
               <button
                 type="button"
@@ -197,10 +221,13 @@
               </div>
             }
 
-            <!-- Código da Resolução -->
+            <!-- Código da Resolução com Realce PrismJS -->
             @if (res.trechoCodigo) {
               <div class="bloco-codigo">
-                <pre class="codigo-conteudo"><code>{{ res.trechoCodigo }}</code></pre>
+                @if (res.linguagemCodigo) {
+                  <div class="codigo-topo-res">{{ res.linguagemCodigo }}</div>
+                }
+                <pre class="codigo-conteudo language-{{ linguagemNormalizada(res) }}"><code class="language-{{ linguagemNormalizada(res) }}" [innerHTML]="res.trechoCodigo | prismHighlight:res.linguagemCodigo"></code></pre>
               </div>
             }
           }

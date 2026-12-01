@@ -51,6 +51,8 @@ export interface Questao {
   assunto?: string;
   dificuldade: Dificuldade;
   solucionada?: boolean;
+  resolucaoAceitaId?: number | null;
+  anexoPdfUrl?: string | null;
   fonte?: string;
   trechoCodigo?: string;
   linguagemCodigo?: string;

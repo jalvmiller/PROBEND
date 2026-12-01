@@ -365,3 +365,65 @@
   gap: 0;
 }
 
+
+/* Solução Aceita pelo Autor da Questão */
+.card-resolucao.solucao-aceita {
+  border-color: rgba(16, 185, 129, 0.55);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
+}
+
+.res-nome-linha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.badge-solucao-aceita {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent-emerald, #10b981);
+  background: var(--accent-emerald-subtle, rgba(16, 185, 129, 0.14));
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+}
+
+.btn-aceitar-solucao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-sm, 4px);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface-raised);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-aceitar-solucao:hover {
+  border-color: var(--accent-emerald, #10b981);
+  color: var(--accent-emerald, #10b981);
+}
+
+.btn-aceitar-solucao.aceita {
+  background: var(--accent-emerald-subtle, rgba(16, 185, 129, 0.14));
+  border-color: rgba(16, 185, 129, 0.45);
+  color: var(--accent-emerald, #10b981);
+}
+
+.codigo-topo-res {
+  padding: 0.25rem 0.75rem;
+  background: var(--bg-surface-hover);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}

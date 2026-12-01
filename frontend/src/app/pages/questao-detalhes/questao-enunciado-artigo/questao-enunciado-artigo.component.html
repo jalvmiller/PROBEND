@@ -14,7 +14,7 @@
       @if (questao.materia) {
         <span class="badge-materia">{{ questao.materia }}</span>
       }
-      @if (questao.assunto) {
+      @if (questao.assunto && questao.assunto.toLowerCase() !== questao.materia?.toLowerCase()) {
         <span class="badge-assunto">{{ questao.assunto }}</span>
       }
       <span
@@ -23,9 +23,6 @@
       >
         {{ getDificuldadeTexto(questao.dificuldade) }}
       </span>
-    </div>
-
-    <div>
       <span
         class="badge-status"
         [class.status-solucionada]="questao.solucionada"
@@ -41,25 +38,43 @@
       </span>
     </div>
 
-    <button
-      type="button"
-      class="btn-upvote-questao"
-      [class.upvoted]="isUpvoted"
-      (click)="upvote.emit()"
-      [title]="isUpvoted ? 'Remover Upvote' : 'Dar Upvote'"
-      [attr.aria-pressed]="isUpvoted"
-    >
-      <app-icon
-        name="thumbs-up"
-        [size]="18"
-        [fill]="isUpvoted ? 'currentColor' : 'none'"
-        class="icone-thumbs"
-      ></app-icon>
-      <span>{{ upvotesCount }}</span>
-    </button>
+    <div class="acoes-direita-titulo">
+      @if (isAutor) {
+        <button
+          type="button"
+          class="btn-solucionada-toggle"
+          [class.solucionada]="questao.solucionada"
+          (click)="alternarSolucionada.emit()"
+          [title]="questao.solucionada ? 'Desmarcar questão como solucionada' : 'Marcar questão como solucionada'"
+        >
+          @if (questao.solucionada) {
+            <span>✓ Solucionada</span>
+          } @else {
+            <span>○ Marcar como solucionada</span>
+          }
+        </button>
+      }
+
+      <button
+        type="button"
+        class="btn-upvote-questao"
+        [class.upvoted]="isUpvoted"
+        (click)="upvote.emit()"
+        [title]="isUpvoted ? 'Remover Upvote' : 'Dar Upvote'"
+        [attr.aria-pressed]="isUpvoted"
+      >
+        <app-icon
+          name="thumbs-up"
+          [size]="18"
+          [fill]="isUpvoted ? 'currentColor' : 'none'"
+          class="icone-thumbs"
+        ></app-icon>
+        <span>{{ upvotesCount }}</span>
+      </button>
+    </div>
   </div>
 
-  <!-- Metadados do Autor -->
+  <!-- Metadados do Autor + Editar + Exportar Enunciado PDF -->
   <div class="meta-autor-linha">
     <div class="autor-info">
       <app-avatar
@@ -75,6 +90,43 @@
           <span class="data-post">{{ questao.dataInsercao | date: 'dd/MM/yyyy' }}</span>
         }
       </div>
+    </div>
+
+    <div class="acoes-pdf-enunciado">
+      @if (isAutor) {
+        <a
+          [routerLink]="['/questoes', questao.id, 'editar']"
+          class="btn-acao-autor btn-editar"
+          title="Editar questão"
+        >
+          <app-icon name="edit" [size]="13"></app-icon>
+          <span>Editar</span>
+        </a>
+      }
+
+      <button
+        type="button"
+        class="btn-baixar-enunciado-pdf"
+        (click)="baixarEnunciadoPdf()"
+        [disabled]="exportandoPdf"
+        title="Gerar e baixar o enunciado formatado em PDF"
+      >
+        <app-icon name="download" [size]="14"></app-icon>
+        <span>{{ exportandoPdf ? 'Gerando PDF...' : 'Exportar Enunciado (PDF)' }}</span>
+      </button>
+
+      @if (questao.anexoPdfUrl) {
+        <a
+          [href]="questao.anexoPdfUrl + '?download=true'"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-baixar-anexo-pdf"
+          title="Baixar arquivo PDF anexado pelo autor da questão"
+        >
+          <app-icon name="file-text" [size]="14"></app-icon>
+          <span>Baixar PDF Anexo</span>
+        </a>
+      }
     </div>
   </div>
 
@@ -95,13 +147,13 @@
     </div>
   }
 
-  <!-- Trecho de Código (se houver) -->
+  <!-- Trecho de Código (se houver) com Realce PrismJS -->
   @if (questao.trechoCodigo) {
     <div class="bloco-codigo">
       <div class="codigo-topo">
         <span>{{ questao.linguagemCodigo || 'Código' }}</span>
       </div>
-      <pre class="codigo-conteudo"><code>{{ questao.trechoCodigo }}</code></pre>
+      <pre class="codigo-conteudo language-{{ linguagemNormalizada }}"><code class="language-{{ linguagemNormalizada }}" [innerHTML]="questao.trechoCodigo | prismHighlight:questao.linguagemCodigo"></code></pre>
     </div>
   }
 

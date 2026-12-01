@@ -136,12 +136,11 @@
 }
 
 .campo-label {
-  font-size: 0.775rem;
-  font-weight: 700;
-  font-family: var(--font-mono, monospace);
-  color: var(--text-secondary, #94a3b8);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-family: var(--font-sans, sans-serif);
+  color: var(--text-primary, #f0f6fc);
+  letter-spacing: normal;
 }
 
 .obrigatorio {
@@ -152,20 +151,21 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background-color: rgba(168, 85, 247, 0.12);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  color: #c084fc;
-  font-size: 0.725rem;
-  font-weight: 700;
-  padding: 0.25rem 0.6rem;
+  background-color: var(--bg-surface-raised, #1c2430);
+  border: 1px solid var(--border-default, #2d3748);
+  color: var(--accent-amber, #f59e0b);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.3rem 0.7rem;
   border-radius: var(--radius-sm, 4px);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .btn-ia-aprimorar:hover:not(:disabled) {
-  background-color: rgba(168, 85, 247, 0.22);
-  border-color: rgba(168, 85, 247, 0.5);
+  background-color: var(--accent-amber-subtle, rgba(245, 158, 11, 0.12));
+  border-color: var(--accent-amber, #f59e0b);
   transform: translateY(-1px);
 }
 
