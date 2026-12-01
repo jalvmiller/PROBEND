@@ -5,6 +5,14 @@
       <span class="preview-rotulo">Documento</span>
       @if (modoVisualizacao === 'DOCUMENTO') {
         <span class="preview-badge-paginas">Página {{ paginaAtualIndex + 1 }} de {{ totalPaginas }}</span>
+        @if (ultrapassouLimitePagina) {
+          <span
+            class="preview-badge-overflow"
+            title="O conteúdo ultrapassou o limite da folha A4 e será quebrado para a próxima página no PDF"
+          >
+            Limite A4 ultrapassado
+          </span>
+        }
       }
     </div>
 
@@ -51,6 +59,32 @@
     </div>
   </div>
 
+  @if (imagemSelecionadaUrl) {
+    <div class="barra-resize-imagem">
+      <span class="resize-rotulo">Tamanho da imagem:</span>
+      <div class="resize-opcoes">
+        @for (tam of opcoesLarguraImagem; track tam.valor) {
+          <button
+            type="button"
+            class="btn-resize-pct"
+            [class.ativo]="imagemSelecionadaLargura === tam.valor"
+            (click)="aplicarLarguraImagem(tam.valor)"
+          >
+            {{ tam.rotulo }}
+          </button>
+        }
+      </div>
+      <button
+        type="button"
+        class="btn-resize-fechar"
+        (click)="fecharBarraImagem()"
+        title="Fechar controle de imagem"
+      >
+        &times;
+      </button>
+    </div>
+  }
+
   @if (conteudo.trim()) {
     @if (modoVisualizacao === 'DOCUMENTO') {
       <!-- MODO DOCUMENTO PAGINADO COM NAVEGAÇÃO LATERAL -->
@@ -66,15 +100,34 @@
           <app-icon name="chevron-left" [size]="20" [strokeWidth]="2.5"></app-icon>
         </button>
 
-        <!-- Folha de Papel do Documento -->
+        <!-- Folha de Papel do Documento (Fiel ao A4 gerado no PDF final) -->
         <div class="folha-container-scroll">
-          <div class="folha-documento doc-tema-claro">
+          <div #folhaDocumento class="folha-documento doc-tema-claro" (click)="onPreviewClick($event)">
+            <!-- Régua invisível com altura útil exata da folha A4 (297mm - 14mm de margem inferior) -->
+            <div #probeLimiteA4 class="probe-limite-a4" aria-hidden="true"></div>
+
             <div class="folha-cabecalho-tecnico">
-              <span class="folha-tag-doc">Por: {{ autorExibicao }}</span>
+              <div class="folha-cabecalho-esquerda">
+                <input
+                  type="text"
+                  class="folha-titulo-input"
+                  [ngModel]="tituloDocumentoPdf"
+                  (ngModelChange)="onTituloPdfChange($event)"
+                  placeholder="Título da resolução no PDF..."
+                  title="Clique para editar o título exibido no cabeçalho do PDF final"
+                />
+                <span class="folha-tag-doc">Por: {{ autorExibicao }} · {{ dataDocumento }}</span>
+              </div>
               <span class="folha-numero-pagina">Pág. {{ paginaAtualIndex + 1 }} / {{ totalPaginas }}</span>
             </div>
 
-            <div class="folha-corpo-renderizado" [appKatex]="conteudoPaginaAtiva"></div>
+            <div #corpoFolha class="folha-corpo-renderizado" [appKatex]="conteudoPaginaAtiva"></div>
+
+            @if (ultrapassouLimitePagina) {
+              <div class="linha-limite-pagina" aria-live="polite">
+                <span class="linha-limite-rotulo">Limite da folha A4 ultrapassado — conteúdo abaixo irá para a próxima página</span>
+              </div>
+            }
           </div>
         </div>
 
@@ -116,7 +169,7 @@
       </div>
     } @else {
       <!-- MODO PÁGINA CORRIDA -->
-      <div class="preview-conteudo-scroll">
+      <div class="preview-conteudo-scroll" (click)="onPreviewClick($event)">
         <div class="preview-renderizado" [appKatex]="conteudo"></div>
       </div>
     }

@@ -224,7 +224,6 @@ export class EditorMathPaneComponent implements OnInit, AfterViewInit, OnDestroy
     const latex = (mf?.value ?? this.compositorLatex ?? '').trim();
     if (!latex) return;
     this.inserirTextoNoCursor(`$${latex}$`);
-    this.gavetaMathLiveAberta.set(false);
   }
 
   public aplicarCompositorComoBloco(): void {
@@ -232,7 +231,6 @@ export class EditorMathPaneComponent implements OnInit, AfterViewInit, OnDestroy
     const latex = (mf?.value ?? this.compositorLatex ?? '').trim();
     if (!latex) return;
     this.inserirTextoNoCursor(`\n$$\n${latex}\n$$\n`);
-    this.gavetaMathLiveAberta.set(false);
   }
 
   public onConteudoChange(novoTexto: string): void {
@@ -340,11 +338,13 @@ export class EditorMathPaneComponent implements OnInit, AfterViewInit, OnDestroy
         textoPadrao = selecionado || 'f(x) = x^2';
         sufixo = '$';
         break;
-      case 'math-bloco':
-        prefixo = '\n$$\n';
+      case 'math-bloco': {
+        const precisaQuebraAntes = start > 0 && atual[start - 1] !== '\n';
+        prefixo = precisaQuebraAntes ? '\n$$\n' : '$$\n';
         textoPadrao = selecionado || '\\int_{0}^{1} x \\, dx = \\frac{1}{2}';
         sufixo = '\n$$\n';
         break;
+      }
     }
 
     const novoConteudo = atual.substring(0, start) + prefixo + textoPadrao + sufixo + atual.substring(end);
@@ -353,9 +353,15 @@ export class EditorMathPaneComponent implements OnInit, AfterViewInit, OnDestroy
 
     setTimeout(() => {
       el.focus();
-      const novoStart = start + prefixo.length;
-      const novoEnd = novoStart + textoPadrao.length;
-      el.setSelectionRange(novoStart, novoEnd);
+      if (tipo === 'math-bloco' || (tipo === 'math-inline' && !selecionado)) {
+        // Posiciona o cursor imediatamente após o trecho inserido (em nova linha vazia no caso de bloco)
+        const novaPos = start + prefixo.length + textoPadrao.length + sufixo.length;
+        el.setSelectionRange(novaPos, novaPos);
+      } else {
+        const novoStart = start + prefixo.length;
+        const novoEnd = novoStart + textoPadrao.length;
+        el.setSelectionRange(novoStart, novoEnd);
+      }
       this.onInteracaoTextareaMatematica();
     }, 0);
   }

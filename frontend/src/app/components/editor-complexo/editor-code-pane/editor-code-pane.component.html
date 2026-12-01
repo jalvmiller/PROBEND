@@ -2,7 +2,7 @@
 <div class="coluna-painel painel-editor">
   <!-- Action Bar Superior -->
   <div class="action-bar-codigo">
-    <!-- Bloco Esquerdo: Badge da Linguagem Fixa & Botão Play Piston (Mock) -->
+    <!-- Bloco Esquerdo: Badge da Linguagem Fixa -->
     <div class="acoes-grupo-esquerda">
       <div
         class="badge-linguagem-fixa"
@@ -11,20 +11,6 @@
         <span class="ponto-status-lang"></span>
         <span class="nome-lang font-mono">{{ nomeLinguagemFormatado() }}</span>
       </div>
-
-      <div class="divisor-vertical-action"></div>
-
-      <!-- Botão Play (Piston API Sandbox) -->
-      <button
-        type="button"
-        class="btn-action-play"
-        title="Executar código via Piston API Sandbox (Em breve)"
-        disabled
-      >
-        <app-icon name="play" [size]="13"></app-icon>
-        <span class="label-btn-action">Executar</span>
-        <span class="badge-em-breve font-mono">Piston API</span>
-      </button>
     </div>
 
     <!-- Bloco Direito: Documentação, Undo/Redo e Atalhos -->

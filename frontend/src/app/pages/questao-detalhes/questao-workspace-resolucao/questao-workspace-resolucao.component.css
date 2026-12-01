@@ -40,24 +40,24 @@
 .btn-editor-expandir {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--accent-amber);
-  background-color: var(--accent-amber-subtle);
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #0f172a;
+  background-color: var(--accent-amber, #f59e0b);
+  border: 1px solid var(--accent-amber, #f59e0b);
   padding: 0.5rem 0.95rem;
   border-radius: var(--radius-sm, 6px);
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .btn-editor-expandir:hover {
-  background-color: var(--accent-amber);
-  color: #000000;
-  border-color: var(--accent-amber);
+  background-color: var(--accent-amber-hover, #d97706);
+  border-color: var(--accent-amber-hover, #d97706);
+  color: #0f172a;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
 }
@@ -83,16 +83,16 @@
 }
 
 .campo-edicao {
-  flex: 1;
-  min-height: 180px;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
 }
 
 .textarea-resolucao {
   width: 100%;
-  flex: 1;
-  min-height: 180px;
+  height: 220px;
+  min-height: 150px;
+  max-height: 75vh;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);

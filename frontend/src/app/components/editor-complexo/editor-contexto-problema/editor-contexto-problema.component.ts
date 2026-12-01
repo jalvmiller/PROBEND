@@ -21,14 +21,15 @@ export class EditorContextoProblemaComponent implements OnInit {
   @Input() enunciado: string = '';
   @Input() codigoOriginal: string = '';
   @Input() anotacoes: string = '';
+  @Input() modoCriacao: boolean = false;
 
   @Output() anotacoesChange = new EventEmitter<string>();
 
   public abaAtiva = signal<AbaContexto>('enunciado');
 
   ngOnInit(): void {
-    // Na criação de questão não existe enunciado original; abrimos direto nas anotações.
-    if (!this.enunciado?.trim()) {
+    // Na criação de questão abrimos direto no campo de enunciado/anotações.
+    if (this.modoCriacao || !this.enunciado?.trim()) {
       this.abaAtiva.set('anotacoes');
     }
   }

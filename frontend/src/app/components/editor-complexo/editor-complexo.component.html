@@ -90,6 +90,7 @@
             [paginas]="paginas()"
             [paginaAtualIndex]="paginaAtualIndex()"
             [modoVisualizacao]="modoVisualizacao()"
+            (conteudoChange)="conteudo.set($event)"
             (paginaAtualIndexChange)="paginaAtualIndex.set($event)"
             (modoVisualizacaoChange)="modoVisualizacao.set($event)"
             (adicionarPagina)="inserirQuebraPagina()"
@@ -148,6 +149,7 @@
             [enunciado]="enunciadoOriginal"
             [codigoOriginal]="codigoOriginal"
             [anotacoes]="conteudo()"
+            [modoCriacao]="!mostrarVerEnunciado"
             (anotacoesChange)="conteudo.set($event)"
           ></app-editor-contexto-problema>
         </div>

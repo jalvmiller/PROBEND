@@ -1,4 +1,6 @@
 import katex from 'katex';
+import { escapeHtml } from './html.util';
+import { destacarCodigoPrism, normalizarLinguagemPrism } from './prism-highlight.util';
 
 /**
  * Utilitário para conversão segura e formatada de Markdown + LaTeX (KaTeX) em HTML.
@@ -20,6 +22,7 @@ interface CodeToken {
 export interface RenderMarkdownKatexOptions {
   removePagebreaks?: boolean;
   inline?: boolean;
+  eagerImages?: boolean;
 }
 
 /**
@@ -34,15 +37,17 @@ export function renderMarkdownKatex(content: string, options?: RenderMarkdownKat
   const codeTokens: CodeToken[] = [];
   let codeCounter = 0;
 
-  // 1. Proteger blocos de código multilinhas (```lang ... ```)
+  // 1. Proteger blocos de código multilinhas (```lang ... ```) com realce PrismJS
   // Tokens não contêm underscores ou asteriscos para não colidirem com sintaxe Markdown
-  processed = processed.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+  processed = processed.replace(/```([a-zA-Z0-9_+#-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
     const id = `KATEXCODEBLOCKTOKEN${codeCounter++}ENDK`;
-    const escaped = escapeHtml(code.trim());
-    const langAttr = lang ? ` class="language-${escapeHtml(lang)}"` : '';
+    const codigoLimpo = code.replace(/\s+$/, '');
+    const langNorm = lang ? normalizarLinguagemPrism(lang) : '';
+    const highlighted = langNorm ? destacarCodigoPrism(codigoLimpo, langNorm) : escapeHtml(codigoLimpo);
+    const langClass = langNorm ? ` class="language-${escapeHtml(langNorm)}"` : '';
     codeTokens.push({
       id,
-      html: `<pre class="doc-code-block"><code${langAttr}>${escaped}</code></pre>`
+      html: `<pre class="doc-code-block${langNorm ? ` language-${escapeHtml(langNorm)}` : ''}"><code${langClass}>${highlighted}</code></pre>`
     });
     return `\n\n${id}\n\n`;
   });
@@ -98,7 +103,9 @@ export function renderMarkdownKatex(content: string, options?: RenderMarkdownKat
   }
 
   // 6. Processar Markdown
-  let html = options?.inline ? parseInline(processed) : parseMarkdown(processed);
+  let html = options?.inline
+    ? parseInline(processed)
+    : parseMarkdown(processed, { eagerImages: options?.eagerImages });
 
   // 7. Restaurar blocos e elementos de código
   for (const token of codeTokens) {
@@ -118,15 +125,37 @@ export function renderMarkdownKatex(content: string, options?: RenderMarkdownKat
 }
 
 /**
- * Parser de Markdown com suporte a figuras, cabeçalhos, listas, citações e ênfase.
+ * Parser de Markdown com suporte a figuras (com largura opcional ![legenda|60%](url)),
+ * cabeçalhos, listas, citações e ênfase.
  */
-function parseMarkdown(md: string): string {
-  // Imagens com legenda: ![alt](url)
-  md = md.replace(/!\[(.*?)\]\((.*?)\)/g, (_, alt, url) => {
+function parseMarkdown(md: string, opts?: { eagerImages?: boolean }): string {
+  const loadingAttr = opts?.eagerImages ? 'eager' : 'lazy';
+
+  // Imagens com legenda e largura opcional: ![alt|60%](url), ![alt|full](url) ou ![alt](url){width=60%}
+  md = md.replace(/!\[(.*?)\]\((.*?)\)(?:\{width=([^}]+)\})?/g, (_, rawAlt, url, braceWidth) => {
     const cleanUrl = sanitizeUrl(url.trim());
-    const cleanAlt = escapeHtml(alt.trim());
+    let altText = String(rawAlt || '').trim();
+    let widthSpec = braceWidth ? String(braceWidth).trim() : '';
+
+    // Sintaxe ![legenda|50%](url), ![legenda|350px](url) ou ![legenda|full](url)
+    if (!widthSpec && altText.includes('|')) {
+      const pipeIdx = altText.lastIndexOf('|');
+      const candidate = altText.slice(pipeIdx + 1).trim();
+      if (/^(full|\d{1,4}(%|px))$/i.test(candidate)) {
+        widthSpec = candidate.toLowerCase();
+        altText = altText.slice(0, pipeIdx).trim();
+      }
+    }
+
+    const isFull = widthSpec.toLowerCase() === 'full';
+    const safeWidth = isFull ? '' : sanitizeImageWidth(widthSpec);
+    const styleAttr = safeWidth ? ` style="width: ${safeWidth}; max-width: 100%;"` : '';
+    const figureClass = isFull ? 'doc-figure doc-figure-full' : 'doc-figure';
+    const imgClass = isFull ? 'doc-figure-img doc-figure-img-full' : 'doc-figure-img';
+    const dataSizeAttr = isFull ? ' data-img-size="full"' : (safeWidth ? ` data-img-size="${safeWidth}"` : '');
+    const cleanAlt = escapeHtml(altText);
     const captionHtml = cleanAlt ? `<figcaption class="doc-figure-caption">${cleanAlt}</figcaption>` : '';
-    return `\n\n<figure class="doc-figure"><img src="${cleanUrl}" alt="${cleanAlt}" loading="lazy" class="doc-figure-img" />${captionHtml}</figure>\n\n`;
+    return `\n\n<figure class="${figureClass}"><img src="${cleanUrl}" alt="${cleanAlt}" data-img-src="${cleanUrl}"${dataSizeAttr} loading="${loadingAttr}" class="${imgClass}"${styleAttr} />${captionHtml}</figure>\n\n`;
   });
 
   // Links: [texto](url)
@@ -248,13 +277,18 @@ function renderKaTeXSafe(math: string, displayMode: boolean): string {
   }
 }
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+function sanitizeImageWidth(width: string): string {
+  if (!width) return '';
+  const match = width.trim().match(/^(\d{1,4})(%|px)$/i);
+  if (!match) return '';
+  const value = parseInt(match[1], 10);
+  const unit = match[2].toLowerCase();
+  if (unit === '%') {
+    const clamped = Math.min(Math.max(value, 10), 100);
+    return `${clamped}%`;
+  }
+  const clamped = Math.min(Math.max(value, 60), 1200);
+  return `${clamped}px`;
 }
 
 function sanitizeUrl(url: string): string {

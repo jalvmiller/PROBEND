@@ -2,18 +2,20 @@
 <div class="painel-contexto">
   <!-- Abas (WAI-ARIA) -->
   <div class="contexto-abas" role="tablist" aria-label="Informações do problema e anotações">
-    <button
-      type="button"
-      role="tab"
-      id="aba-enunciado"
-      class="aba-btn"
-      aria-controls="painel-enunciado"
-      [attr.aria-selected]="abaAtiva() === 'enunciado'"
-      [class.ativo]="abaAtiva() === 'enunciado'"
-      (click)="selecionarAba('enunciado')"
-    >
-      Enunciado
-    </button>
+    @if (!modoCriacao) {
+      <button
+        type="button"
+        role="tab"
+        id="aba-enunciado"
+        class="aba-btn"
+        aria-controls="painel-enunciado"
+        [attr.aria-selected]="abaAtiva() === 'enunciado'"
+        [class.ativo]="abaAtiva() === 'enunciado'"
+        (click)="selecionarAba('enunciado')"
+      >
+        Enunciado
+      </button>
+    }
     <button
       type="button"
       role="tab"
@@ -24,7 +26,7 @@
       [class.ativo]="abaAtiva() === 'anotacoes'"
       (click)="selecionarAba('anotacoes')"
     >
-      Suas Anotações
+      {{ modoCriacao ? 'Enunciado do Algoritmo' : 'Suas Anotações' }}
       @if (anotacoes.trim()) {
         <span class="ponto-badge-preenchido"></span>
       }
@@ -57,13 +59,21 @@
       </section>
     }
 
-    <!-- ABA 2: SUAS ANOTAÇÕES E COMPLEXIDADE -->
+    <!-- ABA 2: ENUNCIADO DO ALGORITMO (CRIAÇÃO) OU ANOTAÇÕES E COMPLEXIDADE (RESOLUÇÃO) -->
     @if (abaAtiva() === 'anotacoes') {
       <section id="painel-anotacoes" role="tabpanel" aria-labelledby="aba-anotacoes" class="secao-anotacoes-interativa">
         <div class="cabecalho-campo-anotacoes">
           <div>
-            <h3 class="titulo-anotacoes">Raciocínio & Complexidade</h3>
-            <p class="sub-anotacoes">Documente as invariantes, passos lógicos ou complexidade de tempo/espaço ($O(N)$, $\Omega(1)$).</p>
+            <h3 class="titulo-anotacoes">
+              {{ modoCriacao ? 'Enunciado da Questão de Algoritmo' : 'Raciocínio & Complexidade' }}
+            </h3>
+            <p class="sub-anotacoes">
+              @if (modoCriacao) {
+                Descreva o enunciado, entradas, saídas esperadas e restrições do problema (suporta Markdown e LaTeX).
+              } @else {
+                Documente as invariantes, passos lógicos ou complexidade de tempo/espaço ($O(N)$, $\Omega(1)$).
+              }
+            </p>
           </div>
           <span class="badge-katex-suporte font-mono">KaTeX Engine</span>
         </div>
@@ -71,8 +81,10 @@
         <div class="caixa-edicao-anotacoes">
           <textarea
             class="textarea-anotacoes"
-            rows="5"
-            placeholder="Exemplo: O algoritmo utiliza dois ponteiros para atingir complexidade de tempo $$O(n \\log n)$$ e memória auxiliar $$O(1)$$..."
+            rows="6"
+            [placeholder]="modoCriacao
+              ? 'Digite o enunciado do problema de algoritmo, exemplos de entrada/saída e restrições...'
+              : 'Exemplo: O algoritmo utiliza dois ponteiros para atingir complexidade de tempo $$O(n \\log n)$$ e memória auxiliar $$O(1)$$...'"
             [ngModel]="anotacoes"
             (ngModelChange)="anotacoesChange.emit($event)"
           ></textarea>
