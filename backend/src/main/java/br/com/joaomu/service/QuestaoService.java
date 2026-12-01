@@ -84,14 +84,51 @@ public class QuestaoService implements CrudService<Questao, Long> {
 
         Usuario usuarioLogado = resolverUsuarioAtual();
         if (usuarioLogado == null) {
-            throw new IllegalArgumentException("Usuário não autenticado");
+            throw new IllegalStateException("Usuário não autenticado");
         }
 
         if (questao.getAutor() == null || !questao.getAutor().getUsername().equals(usuarioLogado.getUsername())) {
-            throw new IllegalArgumentException("Usuário não autorizado!");
+            throw new SecurityException("Usuário não autorizado!");
         }
 
         questao.setSolucionada(status);
+        if (!status) {
+            questao.setResolucaoAceitaId(null);
+        }
+        return repository.save(questao);
+    }
+
+    @Transactional
+    public Questao selecionarResolucaoAceita(Long questaoId, Long resolucaoId) {
+        Questao questao = buscarPorId(questaoId);
+
+        Usuario usuarioLogado = resolverUsuarioAtual();
+        if (usuarioLogado == null) {
+            throw new IllegalStateException("Usuário não autenticado");
+        }
+
+        if (questao.getAutor() == null || !questao.getAutor().getUsername().equals(usuarioLogado.getUsername())) {
+            throw new SecurityException("Apenas o autor da questão pode selecionar a resolução aceita.");
+        }
+
+        if (resolucaoId == null) {
+            questao.setResolucaoAceitaId(null);
+            return repository.save(questao);
+        }
+
+        boolean pertenceAQuestao = questao.getResolucoes() != null &&
+                questao.getResolucoes().stream().anyMatch(r -> resolucaoId.equals(r.getId()));
+        if (!pertenceAQuestao) {
+            throw new IllegalArgumentException("Resolução não pertence a esta questão.");
+        }
+
+        // Toggle: clicar novamente na mesma resolução desmarca como aceita
+        if (resolucaoId.equals(questao.getResolucaoAceitaId())) {
+            questao.setResolucaoAceitaId(null);
+        } else {
+            questao.setResolucaoAceitaId(resolucaoId);
+            questao.setSolucionada(true);
+        }
         return repository.save(questao);
     }
 
@@ -111,6 +148,7 @@ public class QuestaoService implements CrudService<Questao, Long> {
 
         existente.setEnunciado(questao.getEnunciado());
         existente.setImagemUrl(questao.getImagemUrl());
+        existente.setAnexoPdfUrl(questao.getAnexoPdfUrl());
         existente.setMateria(questao.getMateria());
         existente.setAssunto(questao.getAssunto());
         existente.setDificuldade(questao.getDificuldade());

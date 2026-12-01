@@ -85,7 +85,9 @@ public class SecurityConfig {
 
                         // ── Mídia: GET público, POST exige autenticação ──────────
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/midia/imagens/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/midia/arquivos/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/midia/upload").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/midia/upload-pdf").authenticated()
 
                         // ── Questões: leitura pública (portfólio), escrita autenticada ──
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/questoes/**").permitAll()

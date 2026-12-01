@@ -115,6 +115,7 @@ public class QuestaoRestControllerTest {
         QuestaoRequest requestValido = new QuestaoRequest(
                 "Qual é a capital do Brasil?",
                 null,
+                null,
                 "Geografia",
                 "Capitais",
                 0,
@@ -146,6 +147,7 @@ public class QuestaoRestControllerTest {
         // Arrange: DTO violando as anotações @NotBlank do Bean Validation
         QuestaoRequest requestInvalido = new QuestaoRequest(
                 "", // Enunciado em branco (viola @NotBlank)
+                null,
                 null,
                 "", // Matéria em branco (viola @NotBlank)
                 null,

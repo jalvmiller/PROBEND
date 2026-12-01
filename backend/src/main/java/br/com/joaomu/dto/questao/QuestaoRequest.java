@@ -16,6 +16,8 @@ public record QuestaoRequest(
 
         String imagemUrl,
 
+        String anexoPdfUrl,
+
         @NotBlank(message = "A matéria é obrigatória")
         String materia,
 
@@ -38,6 +40,7 @@ public record QuestaoRequest(
         Questao questao = new Questao();
         questao.setEnunciado(this.enunciado);
         questao.setImagemUrl(this.imagemUrl);
+        questao.setAnexoPdfUrl(this.anexoPdfUrl);
         questao.setMateria(this.materia);
         questao.setAssunto(this.assunto);
         questao.setDificuldade(this.dificuldade != null ? this.dificuldade : 0);

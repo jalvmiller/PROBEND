@@ -20,6 +20,10 @@ public class Questao {
     @Column(name = "imagem_url", length = 500)
     private String imagemUrl;
 
+    // Coluna que receberá a URL proxy de um PDF genérico anexado à questão
+    @Column(name = "anexo_pdf_url", length = 500)
+    private String anexoPdfUrl;
+
     @Column(nullable = false)
     private String materia;
 
@@ -43,6 +47,9 @@ public class Questao {
     private String linguagemCodigo;
 
     private Boolean solucionada = false;
+
+    @Column(name = "resolucao_aceita_id")
+    private Long resolucaoAceitaId;
 
     @Column(name = "data_insercao")
     private java.time.LocalDateTime dataInsercao;
@@ -93,6 +100,22 @@ public class Questao {
 
     public void setImagemUrl(String imagemUrl) {
         this.imagemUrl = imagemUrl;
+    }
+
+    public String getAnexoPdfUrl() {
+        return anexoPdfUrl;
+    }
+
+    public void setAnexoPdfUrl(String anexoPdfUrl) {
+        this.anexoPdfUrl = anexoPdfUrl;
+    }
+
+    public Long getResolucaoAceitaId() {
+        return resolucaoAceitaId;
+    }
+
+    public void setResolucaoAceitaId(Long resolucaoAceitaId) {
+        this.resolucaoAceitaId = resolucaoAceitaId;
     }
 
     public String getMateria() {

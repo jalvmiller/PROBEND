@@ -56,6 +56,44 @@ public class MidiaRestController {
         }
     }
 
+    @PostMapping("/upload-pdf")
+    public ResponseEntity<Map<String, String>> uploadPdf(@RequestParam("file") MultipartFile file) {
+        try {
+            String url = uploadService.uploadPdf(file);
+            return ResponseEntity.ok(Map.of("url", "/api" + url));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("erro", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("erro", "Erro ao fazer upload do PDF: " + e.getMessage()));
+        }
+    }
+
+    @GetMapping("/arquivos/{fileName:.+}")
+    public ResponseEntity<byte[]> obterArquivoPdf(
+            @PathVariable String fileName,
+            @RequestParam(defaultValue = "false") boolean download) {
+        try {
+            GetObjectRequest getObjectRequest = GetObjectRequest.builder()
+                    .bucket(bucketName)
+                    .key(fileName)
+                    .build();
+            ResponseBytes<GetObjectResponse> objectBytes = s3Client.getObjectAsBytes(getObjectRequest);
+
+            String disposition = download
+                    ? "attachment; filename=\"" + fileName + "\""
+                    : "inline; filename=\"" + fileName + "\"";
+
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .header("Content-Disposition", disposition)
+                    .body(objectBytes.asByteArray());
+        } catch (Exception e) {
+            System.err.println("Erro ao buscar PDF '" + fileName + "' no MinIO: " + e.getMessage());
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     // Endpoint proxy para recuperar a imagem do MinIO de forma segura
     // Configura uma rota http dinâmica com {filename}, que representa o nome do
     // arquivo

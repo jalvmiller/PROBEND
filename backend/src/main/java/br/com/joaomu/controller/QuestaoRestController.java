@@ -107,6 +107,34 @@ public class QuestaoRestController {
         }
     }
 
+    @PutMapping("/{id}/resolucao-aceita/{resolucaoId}")
+    public ResponseEntity<?> selecionarResolucaoAceita(
+            @PathVariable Long id,
+            @PathVariable Long resolucaoId) {
+        try {
+            Questao atualizada = questaoService.selecionarResolucaoAceita(id, resolucaoId);
+            return ResponseEntity.ok(QuestaoResponse.fromEntity(atualizada));
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/{id}/resolucao-aceita")
+    public ResponseEntity<?> removerResolucaoAceita(@PathVariable Long id) {
+        try {
+            Questao atualizada = questaoService.selecionarResolucaoAceita(id, null);
+            return ResponseEntity.ok(QuestaoResponse.fromEntity(atualizada));
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+        }
+    }
+
     // ======================================
     // ========= Métodos de Upvote ==========
     // ======================================
