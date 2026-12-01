@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TrilhaService } from '../../services/trilha.service';
 import { AuthService } from '../../services/auth.service';
@@ -26,6 +26,7 @@ export class TrilhasCatalogoComponent implements OnInit {
   public readonly trilhaService = inject(TrilhaService);
   public readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   // Estados Reativos
   public readonly trilhas = signal<TrilhaResumo[]>([]);
@@ -88,8 +89,17 @@ export class TrilhasCatalogoComponent implements OnInit {
     this.carregando.set(true);
     this.trilhaService.listarTodas().subscribe({
       next: (dados) => {
-        this.trilhas.set(dados || []);
+        const lista = dados || [];
+        this.trilhas.set(lista);
         this.carregando.set(false);
+
+        const trilhaIdParam = Number(this.route.snapshot.queryParamMap.get('trilha'));
+        if (trilhaIdParam) {
+          const alvo = lista.find(t => t.id === trilhaIdParam);
+          if (alvo) {
+            this.abrirDetalhes(alvo);
+          }
+        }
       },
       error: () => {
         this.trilhas.set([]);
@@ -228,6 +238,9 @@ export class TrilhasCatalogoComponent implements OnInit {
   }
 
   public getTrilhaTag(trilha: TrilhaResumo): string {
+    if (trilha.materiaPrincipal && trilha.materiaPrincipal.trim()) {
+      return trilha.materiaPrincipal.trim().toUpperCase();
+    }
     if (trilha.itens && trilha.itens.length > 0 && trilha.itens[0].materia) {
       return trilha.itens[0].materia.toUpperCase();
     }
@@ -239,6 +252,6 @@ export class TrilhasCatalogoComponent implements OnInit {
       const parte = trilha.titulo.split('-')[0].trim();
       if (parte.length <= 16) return parte.toUpperCase();
     }
-    return 'ESTUDO';
+    return 'GERAL';
   }
 }

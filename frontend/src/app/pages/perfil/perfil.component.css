@@ -345,3 +345,61 @@
     transform: rotate(360deg);
   }
 }
+
+/* Tags e Fold de Questões na Página de Perfil (badges herdam styles.css) */
+.perfil-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.card-cabecalho-dir {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.btn-fold-perfil {
+  background: var(--bg-app);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-fold-perfil:hover {
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+}
+
+.card-enunciado.recolhido {
+  max-height: 4.8em;
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+
+/* Padronização dos Cards do Perfil inspirada no QuestaoCard da Dashboard */
+.card-item {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-surface, #151b23);
+  border: 1px solid var(--border-subtle, #212836);
+  border-radius: var(--radius-md, 6px);
+  box-shadow: var(--shadow-subtle, 0 1px 3px rgba(0, 0, 0, 0.35));
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.card-item:hover {
+  border-color: rgba(245, 158, 11, 0.5);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.1);
+  transform: translateY(-2px);
+}

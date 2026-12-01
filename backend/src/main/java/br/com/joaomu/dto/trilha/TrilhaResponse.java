@@ -1,9 +1,15 @@
 package br.com.joaomu.dto.trilha;
 
 import br.com.joaomu.dto.auth.AutorResumoResponse;
+import br.com.joaomu.entity.ItemTrilha;
 import br.com.joaomu.entity.Trilha;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public record TrilhaResponse(
         Long id,
@@ -15,6 +21,7 @@ public record TrilhaResponse(
         int totalQuestoes,
         int concluidas,
         boolean ativa,
+        String materiaPrincipal,
         List<ItemTrilhaResponse> itens) {
 
     public static TrilhaResponse fromEntity(Trilha t, List<ItemTrilhaResponse> itens) {
@@ -26,6 +33,8 @@ public record TrilhaResponse(
             return null;
         }
 
+        String materiaPrincipal = extrairMateriaPrincipal(t, itens);
+
         return new TrilhaResponse(
                 t.getId(),
                 t.getTitulo(),
@@ -36,7 +45,33 @@ public record TrilhaResponse(
                 itens != null ? itens.size() : (t.getItens() != null ? t.getItens().size() : 0),
                 concluidas,
                 ativa,
+                materiaPrincipal,
                 itens
         );
+    }
+
+    private static String extrairMateriaPrincipal(Trilha t, List<ItemTrilhaResponse> itensDto) {
+        if (itensDto != null && !itensDto.isEmpty()) {
+            return calcularMateriaMaisFrequente(itensDto.stream().map(ItemTrilhaResponse::materia));
+        }
+        if (t.getItens() != null && !t.getItens().isEmpty()) {
+            return calcularMateriaMaisFrequente(
+                    t.getItens().stream()
+                            .map(ItemTrilha::getQuestao)
+                            .filter(Objects::nonNull)
+                            .map(q -> q.getMateria())
+            );
+        }
+        return null;
+    }
+
+    private static String calcularMateriaMaisFrequente(Stream<String> materias) {
+        return materias
+                .filter(m -> m != null && !m.isBlank())
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+                .entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse(null);
     }
 }

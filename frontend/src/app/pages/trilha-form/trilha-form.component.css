@@ -254,26 +254,7 @@
   align-items: center;
 }
 
-.badge-materia,
-.badge-assunto,
-.badge-dificuldade {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  padding: 0.15rem 0.45rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-}
-
-.badge-materia {
-  background-color: var(--border-subtle);
-  color: var(--text-secondary);
-}
-
-.badge-assunto {
-  background-color: var(--bg-surface);
-  color: var(--text-muted);
-  border-color: var(--border-subtle);
-}
+/* Badges herdam o estilo canônico global (.badge-materia, .badge-assunto, .badge-dificuldade) de styles.css */
 
 .slot-enunciado,
 .disponivel-enunciado {

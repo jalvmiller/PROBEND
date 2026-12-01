@@ -221,25 +221,43 @@ export class DashboardComponent implements OnInit {
       lista = lista.filter(q => q.solucionada);
     }
 
-    // Pesquisa Profunda: Filtro por Código
+    // Pesquisa Profunda: Filtro por Código (trechoCodigo ou bloco ``` no enunciado)
     if (this.filtroComCodigo()) {
-      lista = lista.filter(q => q.trechoCodigo && q.trechoCodigo.trim().length > 0);
+      lista = lista.filter(q =>
+        (q.trechoCodigo && q.trechoCodigo.trim().length > 0) ||
+        /```[\s\S]*?```/.test(q.enunciado || '')
+      );
     }
 
-    // Pesquisa Profunda: Filtro por Imagem
+    // Pesquisa Profunda: Filtro por Imagem (campo imagemUrl ou imagem Markdown/HTML no enunciado)
     if (this.filtroComImagem()) {
-      lista = lista.filter(q => q.imagemUrl && q.imagemUrl.trim().length > 0);
+      lista = lista.filter(q =>
+        (q.imagemUrl && q.imagemUrl.trim().length > 0) ||
+        /!\[.*?\]\(.+?\)|<img\s/i.test(q.enunciado || '')
+      );
     }
 
     // Pesquisa Profunda: Filtro por Matéria Específica
     const matProfunda = this.filtroMateriaProfunda();
     if (matProfunda !== 'TODAS') {
-      lista = lista.filter(q => q.materia && q.materia.trim().toLowerCase() === matProfunda.toLowerCase());
+      lista = lista.filter(q => q.materia && q.materia.trim().toLowerCase() === matProfunda.trim().toLowerCase());
     }
 
-    // Pesquisa Profunda: Ordenação
+    // Pesquisa Profunda: Ordenação (Mais recentes primeiro ou Mais votadas)
     if (this.filtroOrdenacao() === 'UPVOTES_DESC') {
-      lista = [...lista].sort((a, b) => (b.upvotes || 0) - (a.upvotes || 0));
+      lista = [...lista].sort((a, b) => {
+        const upB = b.upvotesCount ?? b.upvotes ?? 0;
+        const upA = a.upvotesCount ?? a.upvotes ?? 0;
+        if (upB !== upA) return upB - upA;
+        return (b.id || 0) - (a.id || 0);
+      });
+    } else {
+      lista = [...lista].sort((a, b) => {
+        const timeB = b.dataInsercao ? new Date(b.dataInsercao).getTime() : 0;
+        const timeA = a.dataInsercao ? new Date(a.dataInsercao).getTime() : 0;
+        if (timeB !== timeA) return timeB - timeA;
+        return (b.id || 0) - (a.id || 0);
+      });
     }
 
     return lista;

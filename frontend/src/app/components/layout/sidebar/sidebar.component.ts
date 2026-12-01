@@ -9,7 +9,7 @@ import { KatexDirective } from '../../../directives/katex.directive';
 import { AvatarComponent } from '../../avatar/avatar.component';
 import { RoleBadgeComponent } from '../../role-badge/role-badge.component';
 import { IconComponent } from '../../icon/icon.component';
-import { Questao } from '../../../models/questao.model';
+import { Questao, getDificuldadeTexto, getDificuldadeClasse } from '../../../models/questao.model';
 import { MinhaResolucao, MeuComentario, PainelSidebar } from '../../../models/perfil.model';
 
 @Component({
@@ -28,6 +28,8 @@ import { MinhaResolucao, MeuComentario, PainelSidebar } from '../../../models/pe
 })
 export class SidebarComponent implements OnInit {
   public readonly sidebarService = inject(SidebarService);
+  public readonly getDificuldadeTexto = getDificuldadeTexto;
+  public readonly getDificuldadeClasse = getDificuldadeClasse;
   public readonly authService = inject(AuthService);
   public readonly perfilService = inject(PerfilService);
   private readonly router = inject(Router);

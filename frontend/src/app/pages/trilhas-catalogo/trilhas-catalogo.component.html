@@ -20,7 +20,7 @@
 
   <header class="catalogo-topbar">
     <div class="topbar-esquerda">
-      <span class="icone-logo-box">∫</span>
+      <span class="icone-logo-box"><img src="/algor_logo.svg" alt="Algor" class="algor-logo-amber" style="width: 32px; height: 32px;" /></span>
       <div>
         <h1 class="catalogo-titulo-principal">Trilhas de Aprendizagem</h1>
         <p class="catalogo-subtitulo-principal">
@@ -122,7 +122,7 @@
   <main class="catalogo-conteudo">
     @if (carregando()) {
       <div class="estado-feedback">
-        <span class="spin-icone font-mono">∫</span>
+        <img src="/algor_logo.svg" alt="Algor" class="spin-icone algor-logo-amber algor-logo-loader" style="width: 56px; height: 56px;" />
         <p>Carregando catálogo de trilhas...</p>
       </div>
     } @else if (trilhasFiltradas().length === 0) {
@@ -325,8 +325,8 @@
       <header class="drawer-topo">
         <div class="drawer-topo-textos">
           <div class="drawer-kicker-linha">
-            <span class="icone-kicker font-mono">∫</span>
-            <span class="kicker-texto font-mono">Roteiro Pedagógico</span>
+            <img src="/algor_logo.svg" alt="Algor" class="icone-kicker algor-logo-amber" style="width: 24px; height: 24px;" />
+            <span class="kicker-texto font-mono">Trilha</span>
             @if (trilhaDetalhes()?.publica) {
               <span class="badge-visibilidade-pub">🌐 Pública</span>
             } @else {
@@ -443,7 +443,7 @@
 
             @if (carregandoDetalhes()) {
               <div class="timeline-loading">
-                <span class="spin-icone font-mono">∫</span>
+                <img src="/algor_logo.svg" alt="Algor" class="spin-icone algor-logo-amber algor-logo-loader" style="width: 56px; height: 56px;" />
                 <p>Carregando exercícios...</p>
               </div>
             } @else if (!trilha.itens || trilha.itens.length === 0) {
@@ -491,7 +491,7 @@
                       <div class="slot-rodape-linha">
                         <span class="slot-status-texto">
                           {{
-                            item.concluido ? '✓ Concluída na sua jornada' : '○ Aguardando resolução'
+                            item.concluido ? '✓ Concluída na sua jornada' : '○ Aguardando conclusão'
                           }}
                         </span>
                         <span class="link-resolver-slot">Resolver Questão →</span>

@@ -225,6 +225,7 @@
 }
 
 .legenda-titulo {
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--text-primary, #f0f6fc);
@@ -591,4 +592,37 @@
 .mini-inativo {
   border-style: dashed;
   opacity: 0.85;
+}
+
+/* Botão sutil na porção inferior do tracker (estado expandido) */
+.tracker-footer-acao {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle, #212836);
+  display: flex;
+  justify-content: center;
+}
+
+.btn-abrir-hud-sutil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm, 4px);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted, #8b949e);
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.btn-abrir-hud-sutil:hover {
+  color: var(--accent-amber, #f59e0b);
+  background-color: var(--accent-amber-subtle, rgba(245, 158, 11, 0.08));
+  border-color: rgba(245, 158, 11, 0.25);
 }

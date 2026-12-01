@@ -15,7 +15,7 @@
       @if (questao.materia) {
         <span class="badge-materia">{{ questao.materia }}</span>
       }
-      @if (questao.assunto) {
+      @if (questao.assunto && questao.assunto.toLowerCase() !== questao.materia?.toLowerCase()) {
         <span class="badge-assunto">{{ questao.assunto }}</span>
       }
       <span class="badge-dificuldade" [ngClass]="dificuldadeClasse">

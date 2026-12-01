@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { PerfilService } from '../../services/perfil.service';
-import { Questao } from '../../models/questao.model';
+import { Questao, getDificuldadeTexto, getDificuldadeClasse } from '../../models/questao.model';
 import { MinhaResolucao, MeuComentario } from '../../models/perfil.model';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
 import { RoleBadgeComponent } from '../../components/role-badge/role-badge.component';
@@ -31,6 +31,8 @@ export class PerfilComponent implements OnInit {
   public auth = inject(AuthService);
   public perfilService = inject(PerfilService);
   public router = inject(Router);
+  public readonly getDificuldadeTexto = getDificuldadeTexto;
+  public readonly getDificuldadeClasse = getDificuldadeClasse;
 
   public abaAtiva = signal<AbaPerfil>('questoes');
   public questoes = signal<Questao[]>([]);

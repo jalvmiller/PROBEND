@@ -85,65 +85,7 @@
   gap: 0.45rem;
 }
 
-.badge-materia {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-primary, #f0f6fc);
-  background-color: var(--bg-surface-raised, #1c2430);
-  border: 1px solid var(--border-default, #2d3748);
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-sm, 4px);
-  max-width: 190px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.badge-assunto {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--text-secondary, #94a3b8);
-  background-color: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-subtle, #212836);
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-sm, 4px);
-  max-width: 190px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.badge-dificuldade {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 0.18rem 0.5rem;
-  border-radius: var(--radius-sm, 4px);
-  border: 1px solid transparent;
-}
-
-.badge-facil {
-  background-color: var(--accent-emerald-subtle, rgba(16, 185, 129, 0.12));
-  color: var(--accent-emerald, #10b981);
-  border-color: rgba(16, 185, 129, 0.3);
-}
-
-.badge-media {
-  background-color: var(--accent-amber-subtle, rgba(245, 158, 11, 0.12));
-  color: var(--accent-amber, #f59e0b);
-  border-color: rgba(245, 158, 11, 0.3);
-}
-
-.badge-dificil {
-  background-color: var(--accent-rose-subtle, rgba(244, 63, 94, 0.12));
-  color: var(--accent-rose, #f43f5e);
-  border-color: rgba(244, 63, 94, 0.3);
-}
+/* Badges (.badge-materia, .badge-assunto, .badge-dificuldade) herdam o estilo canônico global de styles.css */
 
 /* Status: Solucionada vs Pendente */
 .status-wrapper {

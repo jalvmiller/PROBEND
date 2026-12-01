@@ -91,25 +91,51 @@
             @for (q of questoes(); track q.id) {
               <article class="card-item" (click)="navegarParaQuestao(q.id)">
                 <div class="card-cabecalho">
-                  <div class="materia-tag">{{ q.materia }}</div>
-
-                  <!-- Status: Solucionada ou Aberta -->
-                  <div class="status-tag" [class.solucionada]="q.solucionada">
-                    @if (q.solucionada) {
-                      <app-icon name="circle-check" [size]="14"></app-icon>
-                      <span>Solucionada</span>
-                    } @else {
-                      <app-icon name="clock" [size]="14"></app-icon>
-                      <span>Aberta</span>
+                  <div class="perfil-tags-row">
+                    @if (q.materia) {
+                      <span class="badge-materia">{{ q.materia }}</span>
                     }
+                    @if (q.assunto && q.assunto.toLowerCase() !== q.materia?.toLowerCase()) {
+                      <span class="badge-assunto">{{ q.assunto }}</span>
+                    }
+                    <span class="badge-dificuldade" [ngClass]="getDificuldadeClasse(q.dificuldade)">
+                      {{ getDificuldadeTexto(q.dificuldade) }}
+                    </span>
+                  </div>
+
+                  <div class="card-cabecalho-dir">
+                    <!-- Status: Solucionada ou Pendente -->
+                    <div class="status-tag" [class.solucionada]="q.solucionada">
+                      @if (q.solucionada) {
+                        <app-icon name="circle-check" [size]="14"></app-icon>
+                        <span>Solucionada</span>
+                      } @else {
+                        <app-icon name="clock" [size]="14"></app-icon>
+                        <span>Pendente</span>
+                      }
+                    </div>
+
+                    <!-- Botão de Fold por questão -->
+                    <button
+                      type="button"
+                      class="btn-fold-perfil"
+                      (click)="toggleExpandirCard(q.id, $event)"
+                      [title]="isCardExpandido(q.id) ? 'Recolher enunciado' : 'Expandir enunciado'"
+                    >
+                      {{ isCardExpandido(q.id) ? '[−] Recolher' : '[+] Expandir' }}
+                    </button>
                   </div>
                 </div>
 
-                <!-- Enunciado com KaTeX -->
-                <div class="card-enunciado" [appKatex]="q.enunciado"></div>
+                <!-- Enunciado com KaTeX e suporte a Fold -->
+                <div
+                  class="card-enunciado"
+                  [class.recolhido]="!isCardExpandido(q.id)"
+                  [appKatex]="q.enunciado"
+                ></div>
 
                 <footer class="card-rodape">
-                  <span class="card-meta">Dificuldade: Nível {{ q.dificuldade }}</span>
+                  <span class="card-meta">Dificuldade: {{ getDificuldadeTexto(q.dificuldade) }}</span>
                   <span class="link-acao">Acessar questão →</span>
                 </footer>
               </article>
@@ -131,7 +157,7 @@
             @for (r of resolucoes(); track r.id) {
               <article class="card-item" (click)="navegarParaQuestao(r.questaoId)">
                 <div class="card-cabecalho">
-                  <span class="materia-tag">{{ r.questaoMateria }}</span>
+                  <span class="badge-materia">{{ r.questaoMateria }}</span>
 
                   <!-- INDICADOR DE VERIFICADO POR ESPECIALISTA -->
                   @if (r.verificadoPorEspecialista) {

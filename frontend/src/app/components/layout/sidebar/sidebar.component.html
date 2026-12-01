@@ -99,7 +99,7 @@
       <!-- Topo da Gaveta com Título -->
       <header class="drawer-header">
         <div class="header-titulo-area">
-          <span class="simbolo-destaque">∫</span>
+          <img src="/algor_logo.svg" alt="Algor" class="algor-logo-amber" style="width: 32px; height: 32px;" />
           <h2 class="drawer-titulo">Meu Painel</h2>
         </div>
       </header>
@@ -338,9 +338,19 @@
             <div class="lista-itens">
               @for (q of questoes(); track q.id) {
                 <div class="card-item-sidebar">
-                  <!-- Topo com Matéria e Status (Idêntico ao Card de Questão) -->
+                  <!-- Topo com Tags Canônicas (Matéria, Assunto, Dificuldade) e Status -->
                   <div class="card-item-topo">
-                    <span class="card-materia">{{ q.materia }}</span>
+                    <div class="sidebar-tags-row">
+                      @if (q.materia) {
+                        <span class="badge-materia">{{ q.materia }}</span>
+                      }
+                      @if (q.assunto && q.assunto.toLowerCase() !== q.materia?.toLowerCase()) {
+                        <span class="badge-assunto">{{ q.assunto }}</span>
+                      }
+                      <span class="badge-dificuldade" [ngClass]="getDificuldadeClasse(q.dificuldade)">
+                        {{ getDificuldadeTexto(q.dificuldade) }}
+                      </span>
+                    </div>
 
                     <!-- Status: Solucionada vs Pendente padrão do QuestaoCard -->
                     <div class="status-wrapper">
@@ -400,7 +410,7 @@
               @for (r of resolucoes(); track r.id) {
                 <div class="card-item-sidebar" (click)="navegarParaQuestao(r.questaoId)">
                   <div class="card-item-topo">
-                    <span class="card-materia">{{ r.questaoMateria }}</span>
+                    <span class="badge-materia">{{ r.questaoMateria }}</span>
                     @if (r.verificadoPorEspecialista) {
                       <span class="badge-verificado" title="Verificado por Especialista">★ Verificado</span>
                     }

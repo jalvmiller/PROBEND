@@ -142,7 +142,7 @@
       <div class="lista-disponiveis">
         @if (carregandoQuestoes()) {
           <div class="loading-state">
-            <span class="loading-spin">∫</span>
+            <img src="/algor_logo.svg" alt="Algor" class="loading-spin algor-logo-amber algor-logo-loader" style="width: 56px; height: 56px;" />
             <p>Carregando banco de questões...</p>
           </div>
         } @else if (questoesFiltradas().length === 0) {
@@ -155,7 +155,7 @@
               <div class="disponivel-info">
                 <div class="slot-meta">
                   <span class="badge-materia">{{ q.materia }}</span>
-                  @if (q.assunto) {
+                  @if (q.assunto && q.assunto.toLowerCase() !== q.materia?.toLowerCase()) {
                     <span class="badge-assunto">{{ q.assunto }}</span>
                   }
                   <span class="badge-dificuldade" [ngClass]="getDificuldadeClasse(q.dificuldade)">

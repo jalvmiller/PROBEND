@@ -579,7 +579,7 @@
 }
 
 .drawer-titulo {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -993,7 +993,7 @@
 }
 
 .feedback-titulo {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -1034,4 +1034,23 @@
 .custom-scroll::-webkit-scrollbar-thumb {
   background: var(--border-default);
   border-radius: var(--radius-sm);
+}
+
+/* Padronização dos Cards de Trilha inspirada no QuestaoCard da Dashboard */
+.trilha-card,
+.questao-item-card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-surface, #151b23);
+  border: 1px solid var(--border-subtle, #212836);
+  border-radius: var(--radius-md, 6px);
+  box-shadow: var(--shadow-subtle, 0 1px 3px rgba(0, 0, 0, 0.35));
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.trilha-card:hover,
+.questao-item-card:hover {
+  border-color: rgba(245, 158, 11, 0.55);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.1);
+  transform: translateY(-2px);
 }

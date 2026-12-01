@@ -37,5 +37,6 @@ export interface TrilhaResumo {
   totalQuestoes: number;
   concluidas?: number;
   ativa?: boolean;
+  materiaPrincipal?: string | null;
   itens?: ItemTrilha[];
 }

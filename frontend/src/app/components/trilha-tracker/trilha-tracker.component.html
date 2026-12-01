@@ -176,6 +176,19 @@
               <span>Pendente</span>
             </div>
           </div>
+
+          <!-- Botão sutil na porção inferior para abrir a Trilha -->
+          <div class="tracker-footer-acao">
+            <a
+              routerLink="/trilhas"
+              [queryParams]="{ trilha: trilha.trilhaId }"
+              class="btn-abrir-hud-sutil"
+              title="Abrir painel completo da trilha"
+            >
+              <span>Abrir Trilha</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
       </div>
     } @else {
