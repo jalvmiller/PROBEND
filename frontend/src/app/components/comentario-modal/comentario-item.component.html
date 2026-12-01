@@ -51,7 +51,6 @@
                 type="button" 
                 class="btn-acao-responder" 
                 (click)="abrirResposta()"
-                [disabled]="exibindoFormResposta()"
               >
                 <span class="icone-resposta">↩</span> Responder
               </button>
@@ -63,38 +62,6 @@
           }
         </div>
 
-        <!-- Formulário de Resposta em Linha (Inline Reply) -->
-        @if (exibindoFormResposta()) {
-          <div class="form-inline-resposta">
-            <input 
-              type="text"
-              class="input-inline"
-              [ngModel]="textoResposta()"
-              (ngModelChange)="textoResposta.set($event)"
-              placeholder="Responder a @{{ comentario.autor.nome || comentario.autor.username }} (suporta LaTeX)..."
-              (keydown.enter)="submeterResposta()"
-              autofocus
-            />
-            <div class="botoes-inline">
-              <button 
-                type="button" 
-                class="btn-inline-cancelar" 
-                (click)="cancelarResposta()"
-              >
-                Cancelar
-              </button>
-              <button 
-                type="button" 
-                class="btn-inline-enviar" 
-                (click)="submeterResposta()" 
-                [disabled]="!textoResposta().trim()"
-              >
-                Responder
-              </button>
-            </div>
-          </div>
-        }
-
         <!-- Respostas Aninhadas Recursivas -->
         @if (comentario.respostas && comentario.respostas.length > 0) {
           <div class="respostas-aninhadas">
@@ -103,6 +70,7 @@
                 [comentario]="resposta" 
                 [nivel]="nivel + 1"
                 (responder)="onSubResposta($event)"
+                (iniciarResposta)="onSubIniciarResposta($event)"
               />
             }
           </div>

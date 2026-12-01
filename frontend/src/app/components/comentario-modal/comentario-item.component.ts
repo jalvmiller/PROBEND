@@ -24,6 +24,7 @@ export class ComentarioItemComponent {
   @Input({ required: true }) comentario!: Comentario;
   @Input() nivel: number = 0;
   @Output() responder = new EventEmitter<{ paiId: number; conteudo: string }>();
+  @Output() iniciarResposta = new EventEmitter<{ paiId: number; autorNome: string }>();
 
   public readonly authService = inject(AuthService);
 
@@ -31,8 +32,6 @@ export class ComentarioItemComponent {
   public readonly LIMITE_NIVEL = 5;
 
   public colapsado = signal<boolean>(false);
-  public exibindoFormResposta = signal<boolean>(false);
-  public textoResposta = signal<string>('');
 
   public alternarColapso(): void {
     this.colapsado.update(v => !v);
@@ -40,25 +39,14 @@ export class ComentarioItemComponent {
 
   public abrirResposta(): void {
     if (!this.authService.isAuthenticated() || this.nivel >= this.LIMITE_NIVEL) return;
-    this.exibindoFormResposta.set(true);
-    this.textoResposta.set('');
-  }
-
-  public cancelarResposta(): void {
-    this.exibindoFormResposta.set(false);
-    this.textoResposta.set('');
-  }
-
-  public submeterResposta(): void {
-    const texto = this.textoResposta().trim();
-    if (!texto) return;
-
-    this.responder.emit({
+    this.iniciarResposta.emit({
       paiId: this.comentario.id,
-      conteudo: texto
+      autorNome: this.comentario.autor.nome || this.comentario.autor.username
     });
+  }
 
-    this.cancelarResposta();
+  public onSubIniciarResposta(event: { paiId: number; autorNome: string }): void {
+    this.iniciarResposta.emit(event);
   }
 
   public onSubResposta(event: { paiId: number; conteudo: string }): void {

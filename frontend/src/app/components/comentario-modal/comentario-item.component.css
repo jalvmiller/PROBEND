@@ -98,9 +98,21 @@
 .texto-comentario {
   font-size: 0.875rem;
   color: var(--text-primary);
-  line-height: 1.5;
+  line-height: 1.6;
   word-break: break-word;
-  white-space: pre-wrap;
+}
+
+.texto-comentario ::ng-deep .doc-p:last-child,
+.texto-comentario ::ng-deep .doc-list:last-child,
+.texto-comentario ::ng-deep .doc-code-block:last-child,
+.texto-comentario ::ng-deep .doc-blockquote:last-child {
+  margin-bottom: 0;
+}
+
+.texto-comentario ::ng-deep .katex-display {
+  margin: 0.65rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 /* Ações */
@@ -170,10 +182,18 @@
   border: 1px solid var(--border-default);
   background-color: var(--bg-app);
   color: var(--text-primary);
+  font-family: inherit;
   font-size: 0.825rem;
+  line-height: 1.5;
   outline: none;
   transition: border-color 0.15s ease;
   box-sizing: border-box;
+}
+
+.textarea-inline {
+  min-height: 64px;
+  max-height: 180px;
+  resize: vertical;
 }
 
 .input-inline:focus {
