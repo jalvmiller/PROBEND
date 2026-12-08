@@ -102,6 +102,17 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/trilhas/{id}").permitAll()
                         .requestMatchers("/trilhas/**").authenticated()
 
+                        // ── Repositórios: catálogo público e links compartilhados liberados; /meus e escrita autenticados ──
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/repositorios/meus").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/repositorios/publicos").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/repositorios/slug/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/repositorios/link/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/repositorios/{id}").permitAll()
+                        .requestMatchers("/repositorios/**").authenticated()
+
+                        // ── Grupos de Estudo: sempre privados aos membros autenticados ──
+                        .requestMatchers("/grupos/**").authenticated()
+
                         // ── Usuários: tudo exige autenticação ────────────────────
                         .requestMatchers("/usuarios/**").authenticated()
                         .requestMatchers("/auth/me").authenticated()
