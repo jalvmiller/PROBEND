@@ -1,6 +1,6 @@
 package br.com.joaomu.dto.resolucao;
 
-import br.com.joaomu.entity.Resolucao;
+import br.com.joaomu.entity.resolucao.Resolucao;
 import jakarta.validation.constraints.NotBlank;
 
 /**

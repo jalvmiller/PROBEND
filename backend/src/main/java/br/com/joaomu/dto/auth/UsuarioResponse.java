@@ -1,5 +1,6 @@
 package br.com.joaomu.dto.auth;
 
+import br.com.joaomu.entity.usuario.Usuario;
 /**
  * DTO de saída para dados de usuário.
  * Boas práticas, não expor hash BCrypt
@@ -14,7 +15,7 @@ public record UsuarioResponse(
         boolean especialista,
         boolean administrador) {
 
-    public static UsuarioResponse fromEntity(br.com.joaomu.entity.Usuario u) {
+    public static UsuarioResponse fromEntity(Usuario u) {
         if (u == null) {
             return null;
         }

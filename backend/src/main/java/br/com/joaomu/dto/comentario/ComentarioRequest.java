@@ -1,6 +1,6 @@
 package br.com.joaomu.dto.comentario;
 
-import br.com.joaomu.entity.Comentario;
+import br.com.joaomu.entity.comentario.Comentario;
 import jakarta.validation.constraints.NotBlank;
 
 /**

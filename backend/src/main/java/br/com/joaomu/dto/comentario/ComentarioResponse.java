@@ -1,7 +1,7 @@
 package br.com.joaomu.dto.comentario;
 
+import br.com.joaomu.entity.comentario.Comentario;
 import br.com.joaomu.dto.auth.AutorResumoResponse;
-import br.com.joaomu.entity.Comentario;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;

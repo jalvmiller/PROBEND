@@ -1,8 +1,8 @@
 package br.com.joaomu.dto.perfil;
 
-import br.com.joaomu.entity.Comentario;
-import br.com.joaomu.entity.Questao;
-import br.com.joaomu.entity.Resolucao;
+import br.com.joaomu.entity.comentario.Comentario;
+import br.com.joaomu.entity.questao.Questao;
+import br.com.joaomu.entity.resolucao.Resolucao;
 import java.time.LocalDateTime;
 
 /**

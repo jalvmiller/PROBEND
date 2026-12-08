@@ -1,7 +1,7 @@
 package br.com.joaomu.dto.questao;
 
+import br.com.joaomu.entity.questao.Questao;
 import br.com.joaomu.dto.auth.AutorResumoResponse;
-import br.com.joaomu.entity.Questao;
 import java.time.LocalDateTime;
 
 /**

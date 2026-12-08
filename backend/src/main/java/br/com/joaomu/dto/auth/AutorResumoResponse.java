@@ -1,6 +1,6 @@
 package br.com.joaomu.dto.auth;
 
-import br.com.joaomu.entity.Usuario;
+import br.com.joaomu.entity.usuario.Usuario;
 
 // DTO público de autor: expõe exclusivamente o username e o avatar
 // inviabilizar vazamento em Response JSON

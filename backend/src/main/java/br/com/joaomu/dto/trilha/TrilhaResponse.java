@@ -1,8 +1,8 @@
 package br.com.joaomu.dto.trilha;
 
+import br.com.joaomu.entity.trilha.ItemTrilha;
+import br.com.joaomu.entity.trilha.Trilha;
 import br.com.joaomu.dto.auth.AutorResumoResponse;
-import br.com.joaomu.entity.ItemTrilha;
-import br.com.joaomu.entity.Trilha;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
