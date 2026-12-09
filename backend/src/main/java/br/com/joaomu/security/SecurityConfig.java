@@ -85,7 +85,9 @@ public class SecurityConfig {
 
                         // ── Mídia: GET público, POST exige autenticação ──────────
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/midia/imagens/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/midia/arquivos/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/midia/upload").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/midia/upload-pdf").authenticated()
 
                         // ── Questões: leitura pública (portfólio), escrita autenticada ──
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/questoes/**").permitAll()
@@ -94,6 +96,22 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/questoes/**").authenticated()
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/questoes/**").authenticated()
                         .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/questoes/**").authenticated()
+
+                        // ── Trilhas: leitura de catálogo pública, ativação e progresso autenticados ──
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/trilhas").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/trilhas/{id}").permitAll()
+                        .requestMatchers("/trilhas/**").authenticated()
+
+                        // ── Repositórios: catálogo público e links compartilhados liberados; /meus e escrita autenticados ──
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/repositorios/meus").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/repositorios/publicos").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/repositorios/slug/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/repositorios/link/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/repositorios/{id}").permitAll()
+                        .requestMatchers("/repositorios/**").authenticated()
+
+                        // ── Grupos de Estudo: sempre privados aos membros autenticados ──
+                        .requestMatchers("/grupos/**").authenticated()
 
                         // ── Usuários: tudo exige autenticação ────────────────────
                         .requestMatchers("/usuarios/**").authenticated()
@@ -140,7 +158,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(allowedOrigins);
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
 

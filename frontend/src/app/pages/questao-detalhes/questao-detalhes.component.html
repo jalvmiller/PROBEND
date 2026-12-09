@@ -1,0 +1,184 @@
+<div class="detalhes-container">
+  <!-- Navegação de topo com contexto e ações da questão -->
+  <header class="navegacao-topo">
+    <div class="topo-esquerda">
+      <a
+        routerLink="/"
+        class="link-voltar"
+        title="Voltar ao repositório"
+      >
+        <span
+          class="seta-voltar"
+          aria-hidden="true"
+        >
+          ←
+        </span>
+        <span>Voltar ao repositório</span>
+      </a>
+    </div>
+
+    <!-- Ações no topo direito -->
+    @if (questao(); as q) {
+      <div class="topo-acoes"></div>
+    }
+  </header>
+
+  <!-- Estados de carregamento e erro -->
+  @if (loading()) {
+    <div class="estado-carregando">
+      <img src="/algor_logo.svg" alt="Algor" class="simbolo-loading algor-logo-amber algor-logo-loader" style="width: 68px; height: 68px;" />
+      <p>Carregando demonstração técnica da questão...</p>
+    </div>
+  } @else if (erro()) {
+    <div class="estado-erro">
+      <p>{{ erro() }}</p>
+      <a
+        routerLink="/"
+        class="btn-erro"
+      >
+        Voltar ao repositório
+      </a>
+    </div>
+  } @else if (questao(); as q) {
+    <!-- BANNER CONTEXTUAL: Trilha de Estudos Ativa -->
+    <app-questao-banner-trilha
+      [slotTrilha]="slotTrilhaAtiva()"
+      [trilhaAtiva]="trilhaService.trilhaAtiva()"
+      [anteriorSlot]="anteriorSlotTrilha()"
+      [proximoSlot]="proximoSlotTrilha()"
+      [alternandoTrilha]="alternandoTrilha()"
+      (alternarConclusao)="alternarConclusaoTrilha()"
+    ></app-questao-banner-trilha>
+
+    <!-- SPLIT WORKSPACE LEETCODE -->
+    <div
+      class="split-container"
+      #splitContainer
+      [class.resizing]="isResizing()"
+    >
+      <!-- PAINEL ESQUERDO: Consulta com Abas (Enunciado / Resoluções) -->
+      <section
+        class="painel-esquerdo"
+        [style.width.%]="leftWidthPct()"
+        [style.flex-basis.%]="leftWidthPct()"
+      >
+        <!-- Barra de Abas do Painel Esquerdo -->
+        <div
+          class="tab-bar-esquerda"
+          role="tablist"
+        >
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            [class.ativo]="abaAtivaEsquerda() === 'enunciado'"
+            (click)="alternarAbaEsquerda('enunciado')"
+          >
+            Enunciado do Problema
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            [class.ativo]="abaAtivaEsquerda() === 'resolucoes'"
+            (click)="alternarAbaEsquerda('resolucoes')"
+          >
+            Resoluções da Comunidade
+            <span class="badge-contador-res">{{ resolucoes().length }}</span>
+          </button>
+        </div>
+
+        <!-- ABA 1: ENUNCIADO DO PROBLEMA -->
+        @if (abaAtivaEsquerda() === 'enunciado') {
+          <div class="aba-conteudo-scroll">
+            <app-questao-enunciado-artigo
+              [questao]="q"
+              [isUpvoted]="isUpvotedQuestao()"
+              [upvotesCount]="upvotesCount()"
+              [isAutor]="isAutor()"
+              (upvote)="darUpvoteQuestao()"
+              (alternarSolucionada)="alternarStatusSolucionada()"
+            ></app-questao-enunciado-artigo>
+          </div>
+        }
+
+        <!-- ABA 2: RESOLUÇÕES DA COMUNIDADE -->
+        @if (abaAtivaEsquerda() === 'resolucoes') {
+          <div class="aba-conteudo-scroll">
+            <app-questao-resolucoes-lista
+              [resolucoes]="resolucoes()"
+              [resolucoesOrdenadas]="resolucoesOrdenadas()"
+              [ordenacao]="ordenacaoResolucoes()"
+              [meusUpvotesResolucoes]="meusUpvotesResolucoes()"
+              [isAutorQuestao]="isAutor()"
+              [resolucaoAceitaId]="q.resolucaoAceitaId ?? null"
+              (alterarOrdenacao)="alterarOrdenacao($event)"
+              (upvoteResolucao)="darUpvoteResolucao($event)"
+              (abrirComentarios)="abrirModalComentarios($event)"
+              (baixarPdf)="baixarResolucaoPdf($event)"
+              (marcarSolucaoAceita)="alternarResolucaoAceita($event)"
+            ></app-questao-resolucoes-lista>
+          </div>
+        }
+      </section>
+
+      <!-- DIVISOR ARRASTÁVEL (SPLIT RESIZER) -->
+      <div
+        class="split-resizer"
+        (mousedown)="iniciarArrasto($event)"
+        (touchstart)="iniciarArrastoTouch($event)"
+        role="separator"
+        aria-orientation="vertical"
+        title="Arraste para redimensionar os painéis"
+      >
+        <div class="resizer-linha"></div>
+      </div>
+
+      <!-- PAINEL DIREITO: Workspace Ativo de Resolução -->
+      <aside
+        class="painel-direito"
+        [style.width.%]="rightWidthPct()"
+        [style.flex-basis.%]="rightWidthPct()"
+      >
+        <app-questao-workspace-resolucao
+          [isAutenticado]="authService.isAuthenticated()"
+          [novaResolucao]="novaResolucao()"
+          [codigoResolucao]="codigoResolucao()"
+          [selectedPdfFile]="selectedPdfFile()"
+          [mostrarCampoCodigo]="mostrarCampoCodigo()"
+          [submetendo]="submetendo()"
+          (novaResolucaoChange)="novaResolucao.set($event)"
+          (codigoResolucaoChange)="codigoResolucao.set($event)"
+          (mostrarCampoCodigoChange)="mostrarCampoCodigo.set($event)"
+          (abrirEditorExpandido)="abrirEditor()"
+          (pdfSelecionado)="onPdfSelected($event)"
+          (removerPdf)="removerArquivoPdf()"
+          (submeter)="submeterResolucao()"
+        ></app-questao-workspace-resolucao>
+      </aside>
+    </div>
+  }
+
+  <!-- Modal de Comentários para uma Resolução -->
+  @if (modalResolucaoId(); as resId) {
+    <app-comentario-modal
+      [resolucaoId]="resId"
+      [nomeAutorResolucao]="modalAutorNome()"
+      [resolucao]="modalResolucao()"
+      (fechar)="fecharModalComentarios()"
+    ></app-comentario-modal>
+  }
+
+  <!-- Editor de Resolução em Tela Cheia (Editor Complexo) -->
+  @if (editorComplexoAberto() && questao()) {
+    <app-editor-complexo-resolucao
+      [questao]="questao()!"
+      [conteudoInicial]="novaResolucao()"
+      [codigoInicial]="codigoResolucao()"
+      [linguagemInicial]="linguagemResolucao()"
+      (fechar)="fecharEditorComplexo($event)"
+      (publicar)="publicarPeloEditor($event)"
+    ></app-editor-complexo-resolucao>
+  }
+</div>

@@ -1,7 +1,7 @@
 package br.com.joaomu.dto.questao;
 
+import br.com.joaomu.entity.questao.Questao;
 import br.com.joaomu.dto.auth.AutorResumoResponse;
-import br.com.joaomu.entity.Questao;
 import java.time.LocalDateTime;
 
 /**
@@ -14,6 +14,7 @@ public record QuestaoResponse(
         Long id,
         String enunciado,
         String imagemUrl,
+        String anexoPdfUrl,
         String materia,
         String assunto,
         Integer dificuldade,
@@ -21,8 +22,10 @@ public record QuestaoResponse(
         String trechoCodigo,
         String linguagemCodigo,
         Boolean solucionada,
+        Long resolucaoAceitaId,
         LocalDateTime dataInsercao,
         Integer upvotes,
+        Integer numeroResolucoes,
         boolean seederContent,
         AutorResumoResponse autor) {
 
@@ -35,6 +38,7 @@ public record QuestaoResponse(
                 q.getId(),
                 q.getEnunciado(),
                 q.getImagemUrl(),
+                q.getAnexoPdfUrl(),
                 q.getMateria(),
                 q.getAssunto(),
                 q.getDificuldade(),
@@ -42,8 +46,10 @@ public record QuestaoResponse(
                 q.getTrechoCodigo(),
                 q.getLinguagemCodigo(),
                 q.isSolucionada(),
+                q.getResolucaoAceitaId(),
                 q.getDataInsercao(),
                 q.getUpvotes(),
+                q.getNumeroResolucoes(),
                 q.isSeederContent(),
                 AutorResumoResponse.fromEntity(q.getAutor()));
     }

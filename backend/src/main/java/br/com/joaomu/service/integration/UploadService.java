@@ -99,6 +99,31 @@ public class UploadService {
         }
     }
 
+    public String uploadPdf(MultipartFile file) {
+        String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "documento.pdf";
+        String extension = getFileExtension(originalName).toLowerCase();
+        String contentType = file.getContentType();
+        if (!"pdf".equals(extension) && (contentType == null || !contentType.equalsIgnoreCase("application/pdf"))) {
+            throw new IllegalArgumentException("Apenas arquivos PDF são permitidos.");
+        }
+
+        String fileName = UUID.randomUUID().toString() + ".pdf";
+        try {
+            garantirBucketExiste();
+
+            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+                    .bucket(bucketName)
+                    .key(fileName)
+                    .contentType("application/pdf")
+                    .build();
+            s3Client.putObject(putObjectRequest,
+                    RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
+            return "/midia/arquivos/" + fileName;
+        } catch (IOException e) {
+            throw new RuntimeException("Falha ao salvar o arquivo PDF", e);
+        }
+    }
+
 
     // Método utilitário usado no uploadImage, só recupera
     // o tipo (extensão) do arquivo

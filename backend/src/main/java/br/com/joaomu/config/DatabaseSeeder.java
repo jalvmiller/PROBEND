@@ -1,12 +1,20 @@
 package br.com.joaomu.config;
 
-import br.com.joaomu.entity.Questao;
-import br.com.joaomu.entity.Resolucao;
-import br.com.joaomu.entity.Usuario;
-import br.com.joaomu.repository.QuestaoRepository;
-import br.com.joaomu.repository.ResolucaoRepository;
-import br.com.joaomu.repository.UpvoteRepository;
-import br.com.joaomu.repository.UsuarioRepository;
+import br.com.joaomu.entity.trilha.InscricaoTrilha;
+import br.com.joaomu.repository.trilha.InscricaoTrilhaRepository;
+import br.com.joaomu.entity.trilha.ItemTrilha;
+import br.com.joaomu.repository.trilha.ItemTrilhaRepository;
+import br.com.joaomu.entity.trilha.ProgressoItemTrilha;
+import br.com.joaomu.repository.trilha.ProgressoItemTrilhaRepository;
+import br.com.joaomu.entity.questao.Questao;
+import br.com.joaomu.repository.questao.QuestaoRepository;
+import br.com.joaomu.entity.resolucao.Resolucao;
+import br.com.joaomu.repository.resolucao.ResolucaoRepository;
+import br.com.joaomu.entity.trilha.Trilha;
+import br.com.joaomu.repository.trilha.TrilhaRepository;
+import br.com.joaomu.repository.upvotes.UpvoteRepository;
+import br.com.joaomu.entity.usuario.Usuario;
+import br.com.joaomu.repository.usuario.UsuarioRepository;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -15,6 +23,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.ArrayList;
 
 @Component
 public class DatabaseSeeder implements CommandLineRunner {
@@ -23,17 +33,29 @@ public class DatabaseSeeder implements CommandLineRunner {
 	private final QuestaoRepository questaoRepository;
 	private final ResolucaoRepository resolucaoRepository;
 	private final UpvoteRepository upvoteRepository;
+	private final TrilhaRepository trilhaRepository;
+	private final ItemTrilhaRepository itemTrilhaRepository;
+	private final InscricaoTrilhaRepository inscricaoTrilhaRepository;
+	private final ProgressoItemTrilhaRepository progressoItemTrilhaRepository;
 	private final PasswordEncoder passwordEncoder;
 
 	public DatabaseSeeder(UsuarioRepository usuarioRepository,
 			QuestaoRepository questaoRepository,
 			ResolucaoRepository resolucaoRepository,
 			UpvoteRepository upvoteRepository,
+			TrilhaRepository trilhaRepository,
+			ItemTrilhaRepository itemTrilhaRepository,
+			InscricaoTrilhaRepository inscricaoTrilhaRepository,
+			ProgressoItemTrilhaRepository progressoItemTrilhaRepository,
 			PasswordEncoder passwordEncoder) {
 		this.usuarioRepository = usuarioRepository;
 		this.questaoRepository = questaoRepository;
 		this.resolucaoRepository = resolucaoRepository;
 		this.upvoteRepository = upvoteRepository;
+		this.trilhaRepository = trilhaRepository;
+		this.itemTrilhaRepository = itemTrilhaRepository;
+		this.inscricaoTrilhaRepository = inscricaoTrilhaRepository;
+		this.progressoItemTrilhaRepository = progressoItemTrilhaRepository;
 		this.passwordEncoder = passwordEncoder;
 	}
 
@@ -45,6 +67,9 @@ public class DatabaseSeeder implements CommandLineRunner {
 			executeSeeding();
 		} else {
 			System.out.println("Banco de dados já contém usuários. Pulando inicialização do seed.");
+			if (trilhaRepository.count() == 0) {
+				seederTrilhaInicial();
+			}
 		}
 	}
 
@@ -66,6 +91,10 @@ public class DatabaseSeeder implements CommandLineRunner {
 		usuarioRepository.deleteAll(visitantes);
 
 		// Reset completo e recarga do seed
+		progressoItemTrilhaRepository.deleteAllInBatch();
+		inscricaoTrilhaRepository.deleteAllInBatch();
+		itemTrilhaRepository.deleteAllInBatch();
+		trilhaRepository.deleteAllInBatch();
 		upvoteRepository.deleteAllInBatch();
 		resolucaoRepository.deleteAllInBatch();
 		questaoRepository.deleteAllInBatch();
@@ -313,6 +342,87 @@ public class DatabaseSeeder implements CommandLineRunner {
 		resolucaoRepository.saveAll(Arrays.asList(r1, r2, rP, r3, r4, r5, r6));
 		System.out.println("Resoluções de teste cadastradas!");
 
+		// 4. Criar Trilha Modelo e Ativar para o Usuário
+		Trilha trilha = new Trilha(
+				"Fundamentos de Exatas & Computação",
+				"Trilha essencial contendo cálculo, álgebra linear, física mecânica e algoritmos fundamentais.",
+				admin,
+				true);
+		trilha = trilhaRepository.save(trilha);
+
+		ItemTrilha it1 = new ItemTrilha(trilha, q1, 1);
+		ItemTrilha it2 = new ItemTrilha(trilha, q2, 2);
+		ItemTrilha it3 = new ItemTrilha(trilha, q3, 3);
+		ItemTrilha it4 = new ItemTrilha(trilha, q4, 4);
+		ItemTrilha it5 = new ItemTrilha(trilha, q5, 5);
+		ItemTrilha it6 = new ItemTrilha(trilha, q6, 6);
+		itemTrilhaRepository.saveAll(Arrays.asList(it1, it2, it3, it4, it5, it6));
+
+		// Ativar para o usuário admin e user
+		InscricaoTrilha inscricaoAdmin = new InscricaoTrilha(admin, trilha,
+				true);
+		InscricaoTrilha inscricaoUser = new InscricaoTrilha(user, trilha,
+				true);
+		inscricaoTrilhaRepository.saveAll(Arrays.asList(inscricaoAdmin, inscricaoUser));
+
+		// Progresso inicial de exemplo (q1 e q2 concluídas para ambos)
+		ProgressoItemTrilha p1 = new ProgressoItemTrilha(user, it1, true);
+		ProgressoItemTrilha p2 = new ProgressoItemTrilha(user, it2, true);
+		ProgressoItemTrilha pa1 = new ProgressoItemTrilha(admin, it1, true);
+		ProgressoItemTrilha pa2 = new ProgressoItemTrilha(admin, it2, true);
+		ProgressoItemTrilha pa3 = new ProgressoItemTrilha(admin, it3, true);
+		progressoItemTrilhaRepository.saveAll(Arrays.asList(p1, p2, pa1, pa2, pa3));
+
+		System.out.println("Trilha modelo semeada e ativada!");
+
 		System.out.println("=== Dados seed carregados com sucesso! ===");
+	}
+
+	private void seederTrilhaInicial() {
+		var adminOpt = usuarioRepository.findByUsername("admin");
+		var userOpt = usuarioRepository.findByUsername("user");
+		if (adminOpt.isEmpty() || userOpt.isEmpty()) {
+			return;
+		}
+		var admin = adminOpt.get();
+		var user = userOpt.get();
+		var questoes = questaoRepository.findAll();
+		if (questoes.size() < 6) {
+			return;
+		}
+
+		Trilha trilha = new Trilha(
+				"Fundamentos de Exatas & Computação",
+				"Trilha essencial contendo cálculo, álgebra linear, física mecânica e algoritmos fundamentais.",
+				admin,
+				true);
+		trilha = trilhaRepository.save(trilha);
+
+		List<ItemTrilha> itens = new ArrayList<>();
+		for (int i = 0; i < 6; i++) {
+			itens.add(new ItemTrilha(trilha, questoes.get(i), i + 1));
+		}
+		itemTrilhaRepository.saveAll(itens);
+
+		InscricaoTrilha inscricaoAdmin = new InscricaoTrilha(admin, trilha,
+				true);
+		InscricaoTrilha inscricaoUser = new InscricaoTrilha(user, trilha,
+				true);
+		inscricaoTrilhaRepository.saveAll(Arrays.asList(inscricaoAdmin, inscricaoUser));
+
+		if (itens.size() >= 3) {
+			ProgressoItemTrilha p1 = new ProgressoItemTrilha(user,
+					itens.get(0), true);
+			ProgressoItemTrilha p2 = new ProgressoItemTrilha(user,
+					itens.get(1), true);
+			ProgressoItemTrilha pa1 = new ProgressoItemTrilha(admin,
+					itens.get(0), true);
+			ProgressoItemTrilha pa2 = new ProgressoItemTrilha(admin,
+					itens.get(1), true);
+			ProgressoItemTrilha pa3 = new ProgressoItemTrilha(admin,
+					itens.get(2), true);
+			progressoItemTrilhaRepository.saveAll(Arrays.asList(p1, p2, pa1, pa2, pa3));
+		}
+		System.out.println("Trilha modelo semeada e ativada para admin e user!");
 	}
 }

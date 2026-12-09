@@ -1,0 +1,467 @@
+<!-- Backdrop Translúcido que paira sobre a página quando a Sidebar está expandida (Camada Z: 998) -->
+@if (sidebarService.aberta()) {
+  <div class="sidebar-backdrop" (click)="sidebarService.fechar()" aria-hidden="true"></div>
+}
+
+<!-- Sidebar Fixa com Estado Minimizado por Default e Expandido (Camada Z: 1000) -->
+<aside
+  class="sidebar-container"
+  [class.expandida]="sidebarService.aberta()"
+  [attr.aria-expanded]="sidebarService.aberta()"
+>
+  <!-- Barra de Controle com o Botão de Toggle Fixo dentro da Sidebar -->
+  <div class="sidebar-toggle-bar">
+    <button
+      type="button"
+      class="sidebar-edge-toggle"
+      (click)="sidebarService.toggle()"
+      [attr.aria-label]="sidebarService.aberta() ? 'Recolher menu lateral' : 'Expandir menu lateral'"
+      [title]="sidebarService.aberta() ? 'Recolher menu lateral' : 'Expandir menu lateral'"
+    >
+      <div class="edge-toggle-conteudo">
+        <app-icon
+          [name]="sidebarService.aberta() ? 'panel-left-close' : 'panel-left-open'"
+          [size]="18"
+          class="toggle-icone"
+        ></app-icon>
+        @if (sidebarService.aberta()) {
+          <span class="toggle-rotulo">Recolher</span>
+        } @else {
+          <span class="toggle-rotulo rotulo-mini">Painel</span>
+        }
+      </div>
+    </button>
+
+    @if (sidebarService.aberta()) {
+      <button type="button" class="btn-fechar-topo" (click)="sidebarService.fechar()" aria-label="Fechar menu lateral">
+        <app-icon name="x" [size]="20"></app-icon>
+      </button>
+    }
+  </div>
+
+  <!-- Trilho de Ícones Rápidos (Visível quando minimizada por default) -->
+  @if (!sidebarService.aberta()) {
+    <div class="sidebar-rail-icones">
+      <!-- Mini avatar que ao clicar abre a barra no perfil -->
+      <button type="button" class="rail-btn" (click)="abrirPainel('menu')" title="Meu Perfil">
+        <app-avatar [usuario]="authService.currentUser()" tamanho="badge"></app-avatar>
+      </button>
+
+      <div class="rail-divisor"></div>
+
+      <!-- Ícone Questões -->
+      <button type="button" class="rail-btn" (click)="abrirPainel('questoes')" title="Minhas Questões">
+        <div class="rail-icone icone-amber">
+          <app-icon name="file-text" [size]="18"></app-icon>
+        </div>
+        @if (questoes().length > 0) {
+          <span class="rail-badge">{{ questoes().length }}</span>
+        }
+      </button>
+
+      <!-- Ícone Resoluções -->
+      <button type="button" class="rail-btn" (click)="abrirPainel('resolucoes')" title="Minhas Resoluções">
+        <div class="rail-icone icone-blue">
+          <app-icon name="star" [size]="18"></app-icon>
+        </div>
+        @if (resolucoes().length > 0) {
+          <span class="rail-badge">{{ resolucoes().length }}</span>
+        }
+      </button>
+
+      <!-- Ícone Comentários -->
+      <button type="button" class="rail-btn" (click)="abrirPainel('comentarios')" title="Meus Comentários">
+        <div class="rail-icone icone-emerald">
+          <app-icon name="message-square" [size]="18"></app-icon>
+        </div>
+        @if (comentarios().length > 0) {
+          <span class="rail-badge">{{ comentarios().length }}</span>
+        }
+      </button>
+
+      <div class="rail-divisor"></div>
+
+      <!-- Ícone Modo Escuro com Lua -->
+      <button type="button" class="rail-btn" (click)="alternarTema()" [title]="temaEscuro() ? 'Tema Escuro Ativo' : 'Tema Claro Ativo'">
+        <app-icon name="moon" [size]="18" class="icone-lua"></app-icon>
+      </button>
+
+      <!-- Ícone Configurações da Conta -->
+      <button type="button" class="rail-btn rail-btn-bottom" (click)="navegarParaConfiguracoes()" title="Configurações & Conta">
+        <app-icon name="settings" [size]="18"></app-icon>
+      </button>
+    </div>
+  }
+
+  <!-- Conteúdo Expandido (Visível quando aberta) -->
+  @if (sidebarService.aberta()) {
+    <div class="sidebar-conteudo-expandido">
+      <!-- Topo da Gaveta com Título -->
+      <header class="drawer-header">
+        <div class="header-titulo-area">
+          <img src="/algor_logo.svg" alt="Algor" class="algor-logo-amber" style="width: 32px; height: 32px;" />
+          <h2 class="drawer-titulo">Meu Painel</h2>
+        </div>
+      </header>
+
+      <!-- Área de Scroll dos Painéis -->
+      <div class="drawer-corpo">
+        <!-- ========================================== -->
+        <!-- MENU PRINCIPAL                             -->
+        <!-- ========================================== -->
+        <!-- Mini-Card Identidade do Usuário (Clique leva à tela de configurações) -->
+          <section class="usuario-card" (click)="navegarParaPerfil()" title="Visualizar Meu Perfil e Atividades">
+            <div class="usuario-avatar-wrapper">
+              <app-avatar [usuario]="authService.currentUser()" tamanho="circulo"></app-avatar>
+            </div>
+
+            <div class="usuario-info">
+              <h3 class="usuario-nome">{{ authService.currentUser()?.nome || authService.currentUser()?.username }}</h3>
+              <span class="usuario-handle font-mono">@{{ authService.currentUser()?.username }}</span>
+
+              <div class="usuario-badges">
+                <app-role-badge [usuario]="authService.currentUser()"></app-role-badge>
+                <span class="pontos-badge">{{ authService.currentUser()?.pontos ?? 0 }} pts</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Grupo 1: Minhas Contribuições -->
+          <div class="secao-grupo">
+            <span class="secao-label">Menu</span>
+
+            <button
+              type="button"
+              class="menu-item item-amber"
+              [class.item-ativo]="sidebarService.painelSecundario() === 'questoes'"
+              (click)="sidebarService.toggleSecundario('questoes')"
+            >
+              <div class="menu-item-esq">
+                <div class="menu-icone icone-amber">
+                  <app-icon name="file-text" [size]="18"></app-icon>
+                </div>
+                <span class="menu-texto">Minhas Questões</span>
+              </div>
+              <div class="menu-item-dir">
+                <span class="contador-badge">{{ questoes().length }}</span>
+                <app-icon
+                  name="chevron-right"
+                  [size]="16"
+                  class="chevron-toggle"
+                  [class.aberto]="sidebarService.painelSecundario() === 'questoes'"
+                ></app-icon>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              class="menu-item item-blue"
+              [class.item-ativo]="sidebarService.painelSecundario() === 'resolucoes'"
+              (click)="sidebarService.toggleSecundario('resolucoes')"
+            >
+              <div class="menu-item-esq">
+                <div class="menu-icone icone-blue">
+                  <app-icon name="star" [size]="18"></app-icon>
+                </div>
+                <span class="menu-texto">Minhas Resoluções</span>
+              </div>
+              <div class="menu-item-dir">
+                <span class="contador-badge">{{ resolucoes().length }}</span>
+                <app-icon
+                  name="chevron-right"
+                  [size]="16"
+                  class="chevron-toggle"
+                  [class.aberto]="sidebarService.painelSecundario() === 'resolucoes'"
+                ></app-icon>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              class="menu-item item-emerald"
+              [class.item-ativo]="sidebarService.painelSecundario() === 'comentarios'"
+              (click)="sidebarService.toggleSecundario('comentarios')"
+            >
+              <div class="menu-item-esq">
+                <div class="menu-icone icone-emerald">
+                  <app-icon name="message-square" [size]="18"></app-icon>
+                </div>
+                <span class="menu-texto">Meus Comentários</span>
+              </div>
+              <div class="menu-item-dir">
+                <span class="contador-badge">{{ comentarios().length }}</span>
+                <app-icon
+                  name="chevron-right"
+                  [size]="16"
+                  class="chevron-toggle"
+                  [class.aberto]="sidebarService.painelSecundario() === 'comentarios'"
+                ></app-icon>
+              </div>
+            </button>
+
+            <!-- Acesso ao Catálogo de Trilhas -->
+            <button
+              type="button"
+              class="menu-item item-amber"
+              (click)="navegarParaTrilhas()"
+            >
+              <div class="menu-item-esq">
+                <div class="menu-icone icone-amber">
+                  <app-icon name="layers" [size]="18"></app-icon>
+                </div>
+                <span class="menu-texto">Trilhas de Estudo</span>
+              </div>
+              <div class="menu-item-dir">
+                <app-icon name="chevron-right" [size]="16"></app-icon>
+              </div>
+            </button>
+          </div>
+
+          <!-- Grupo 2: Acesso ao Perfil e Configurações -->
+          <div class="secao-grupo">
+            <span class="secao-label">Minha Conta</span>
+
+            <button type="button" class="menu-item" (click)="navegarParaPerfil()">
+              <div class="menu-item-esq">
+                <div class="menu-icone icone-blue">
+                  <app-icon name="user" [size]="18"></app-icon>
+                </div>
+                <span class="menu-texto">Meu Perfil</span>
+              </div>
+            </button>
+
+            <button type="button" class="menu-item" (click)="navegarParaConfiguracoes()">
+              <div class="menu-item-esq">
+                <div class="menu-icone icone-slate">
+                  <app-icon name="settings" [size]="18"></app-icon>
+                </div>
+                <span class="menu-texto">Configurações</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Grupo 3: Preferências Visuais e Atalhos -->
+          <div class="secao-grupo">
+            <span class="secao-label">Preferências</span>
+
+            <!-- Toggle Modo Escuro com Ícone de Lua -->
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <div class="toggle-titulo-row">
+                  <app-icon name="moon" [size]="16" class="icone-lua"></app-icon>
+                  <span class="toggle-titulo">Modo Escuro</span>
+                </div>
+                <span class="toggle-desc">Esquema mineral Deep Slate</span>
+              </div>
+              <button type="button" class="switch-btn" [class.ativo]="temaEscuro()" (click)="alternarTema()" aria-label="Alternar tema escuro">
+                <span class="switch-bolinha"></span>
+              </button>
+            </div>
+
+            <!-- Toggle Modo Vim -->
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <span class="toggle-titulo">Navegação Vim</span>
+                <span class="toggle-desc">Atalhos J, K e Enter no feed</span>
+              </div>
+              <button type="button" class="switch-btn" [class.ativo]="vimAtivo()" (click)="alternarVim()" aria-label="Alternar modo Vim">
+                <span class="switch-bolinha"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rodapé: Logout -->
+          <footer class="drawer-rodape">
+            <button type="button" class="btn-logout-sidebar" (click)="logout()">
+              <app-icon name="log-out" [size]="18"></app-icon>
+              <span>Sair da Conta</span>
+            </button>
+          </footer>
+        </div>
+      </div>
+    }
+  </aside>
+
+  <!-- ========================================================================== -->
+  <!-- JANELA SECUNDÁRIA EXPANSÍVEL PARA A DIREITA (Split Flyout Drawer)          -->
+  <!-- ========================================================================== -->
+  @if (sidebarService.aberta() && sidebarService.painelSecundario()) {
+    <aside class="sidebar-secundaria" aria-label="Janela secundária de atividades">
+      <!-- Cabeçalho da Janela Secundária com Título, Badge e Botão Fechar -->
+      <header class="secundaria-header">
+        <div class="secundaria-titulo-wrapper">
+          <div class="secundaria-icone" [ngClass]="{
+            'icone-amber': sidebarService.painelSecundario() === 'questoes',
+            'icone-blue': sidebarService.painelSecundario() === 'resolucoes',
+            'icone-emerald': sidebarService.painelSecundario() === 'comentarios'
+          }">
+            @switch (sidebarService.painelSecundario()) {
+              @case ('questoes') {
+                <app-icon name="file-text" [size]="18"></app-icon>
+              }
+              @case ('resolucoes') {
+                <app-icon name="star" [size]="18"></app-icon>
+              }
+              @case ('comentarios') {
+                <app-icon name="message-square" [size]="18"></app-icon>
+              }
+            }
+          </div>
+          <div class="secundaria-titulo-info">
+            <h2 class="secundaria-titulo">{{ tituloSecundario }}</h2>
+            <span class="secundaria-contador-badge">{{ contadorSecundario }} registro(s)</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-fechar-secundaria"
+          (click)="sidebarService.fecharSecundario()"
+          title="Recolher janela lateral"
+          aria-label="Recolher janela lateral"
+        >
+          <app-icon name="x" [size]="18"></app-icon>
+        </button>
+      </header>
+
+      <!-- Área de Conteúdo com Scroll Independente -->
+      <div class="secundaria-corpo">
+        <!-- 1. MINHAS QUESTÕES -->
+        @if (sidebarService.painelSecundario() === 'questoes') {
+          @if (questoes().length === 0) {
+            <div class="empty-state">
+              <span class="empty-icone">📝</span>
+              <p class="empty-titulo">Nenhuma questão criada ainda</p>
+              <p class="empty-desc">Você ainda não submeteu questões ao repositório.</p>
+            </div>
+          } @else {
+            <div class="lista-itens">
+              @for (q of questoes(); track q.id) {
+                <div class="card-item-sidebar">
+                  <!-- Topo com Tags Canônicas (Matéria, Assunto, Dificuldade) e Status -->
+                  <div class="card-item-topo">
+                    <div class="sidebar-tags-row">
+                      @if (q.materia) {
+                        <span class="badge-materia">{{ q.materia }}</span>
+                      }
+                      @if (q.assunto && q.assunto.toLowerCase() !== q.materia?.toLowerCase()) {
+                        <span class="badge-assunto">{{ q.assunto }}</span>
+                      }
+                      <span class="badge-dificuldade" [ngClass]="getDificuldadeClasse(q.dificuldade)">
+                        {{ getDificuldadeTexto(q.dificuldade) }}
+                      </span>
+                    </div>
+
+                    <!-- Status: Solucionada vs Pendente padrão do QuestaoCard -->
+                    <div class="status-wrapper">
+                      @if (q.solucionada) {
+                        <span class="badge-status status-solucionada" title="Problema solucionado pela comunidade">
+                          <app-icon name="circle-check" [size]="16" [strokeWidth]="2.5" class="status-icon"></app-icon>
+                          <span>Solucionada</span>
+                        </span>
+                      } @else {
+                        <span class="badge-status status-pendente" title="Aguardando demonstração ou resolução técnica">
+                          <app-icon name="clock" [size]="16" [strokeWidth]="2.5" class="status-icon"></app-icon>
+                          <span>Pendente</span>
+                        </span>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Enunciado com KaTeX e Expansão Suave -->
+                  <div
+                    class="questao-enunciado"
+                    [class.expandido]="isCardExpandido(q.id)"
+                    [appKatex]="q.enunciado"
+                    (click)="toggleExpandirCard(q.id, $event)"
+                    title="Clique para expandir/recolher enunciado"
+                  ></div>
+
+                  <!-- Indicador de Expansão -->
+                  <div class="expandir-indicador" (click)="toggleExpandirCard(q.id, $event)">
+                    <span class="indicador-texto">
+                      {{ isCardExpandido(q.id) ? 'Recolher [-]' : '[...] Clique para expandir' }}
+                    </span>
+                  </div>
+
+                  <!-- Rodapé com Ação Direta -->
+                  <div class="card-item-rodape">
+                    <button type="button" class="btn-abrir-questao" (click)="navegarParaQuestao(q.id)">
+                      <span>Abrir Questão</span>
+                      <app-icon name="arrow-right" [size]="14"></app-icon>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <!-- 2. MINHAS RESOLUÇÕES -->
+        @if (sidebarService.painelSecundario() === 'resolucoes') {
+          @if (resolucoes().length === 0) {
+            <div class="empty-state">
+              <span class="empty-icone">💡</span>
+              <p class="empty-titulo">Nenhuma resolução postada</p>
+              <p class="empty-desc">Responda a questões no feed para demonstrar seu conhecimento.</p>
+            </div>
+          } @else {
+            <div class="lista-itens">
+              @for (r of resolucoes(); track r.id) {
+                <div class="card-item-sidebar" (click)="navegarParaQuestao(r.questaoId)">
+                  <div class="card-item-topo">
+                    <span class="badge-materia">{{ r.questaoMateria }}</span>
+                    @if (r.verificadoPorEspecialista) {
+                      <span class="badge-verificado" title="Verificado por Especialista">★ Verificado</span>
+                    }
+                  </div>
+
+                  <div class="card-resolucao-enunciado">
+                    <span class="label-ref">Questão:</span>
+                    <span [appKatex]="r.questaoEnunciado"></span>
+                  </div>
+
+                  <p class="card-resolucao-conteudo" [appKatex]="r.conteudo"></p>
+
+                  <div class="card-item-rodape">
+                    <span class="link-abrir">Ver na Questão →</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <!-- 3. MEUS COMENTÁRIOS -->
+        @if (sidebarService.painelSecundario() === 'comentarios') {
+          @if (comentarios().length === 0) {
+            <div class="empty-state">
+              <span class="empty-icone">💬</span>
+              <p class="empty-titulo">Nenhum comentário realizado</p>
+              <p class="empty-desc">Participe das discussões comentando em resoluções.</p>
+            </div>
+          } @else {
+            <div class="lista-itens">
+              @for (c of comentarios(); track c.id) {
+                <div class="card-item-sidebar" (click)="navegarParaQuestao(c.questaoId)">
+                  <div class="card-resolucao-enunciado">
+                    <span class="label-ref">Na questão:</span>
+                    <span [appKatex]="c.questaoEnunciado"></span>
+                  </div>
+
+                  <p class="card-comentario-texto">{{ c.conteudo }}</p>
+
+                  <div class="card-item-rodape">
+                    <span class="item-meta">
+                      Inserida em: <strong class="meta-destaque">{{ c.dataCriacao | date:'dd/MM/yyyy' }}</strong>
+                    </span>
+                    <span class="link-abrir">Acessar →</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+    </aside>
+  }

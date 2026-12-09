@@ -1,0 +1,209 @@
+<!-- Coluna Esquerda: Edição Matemática com Toolbar e Compositor Retrátil -->
+<div class="coluna-painel painel-editor">
+  <!-- Toolbar Superior Integrada -->
+  <div class="toolbar-matematica">
+    <div class="toolbar-grupo">
+      <!-- Botão para alternar a gaveta MathLive -->
+      <button
+        type="button"
+        class="btn-toggle-mathlive"
+        [class.ativo]="gavetaMathLiveAberta()"
+        (click)="alternarGavetaMathLive()"
+        title="Abrir teclado de símbolos e fórmulas com MathLive"
+      >
+        <span class="icone-sigma">∑</span>
+        <span>Símbolos & Fórmulas</span>
+        <span class="seta-indicador">{{ gavetaMathLiveAberta() ? '▲' : '▼' }}</span>
+      </button>
+
+      <div class="divisor-vertical-toolbar"></div>
+
+      <!-- Atalhos de Formatação Básica -->
+      <button type="button" class="btn-ferramenta" (click)="inserirFormatacao('h2')" title="Título de Seção (##)">
+        <strong>H2</strong>
+      </button>
+      <button type="button" class="btn-ferramenta" (click)="inserirFormatacao('bold')" title="Negrito (**texto**)">
+        <strong>B</strong>
+      </button>
+      <button type="button" class="btn-ferramenta" (click)="inserirFormatacao('italic')" title="Itálico (*texto*)">
+        <em>I</em>
+      </button>
+      <button type="button" class="btn-ferramenta" (click)="inserirFormatacao('lista')" title="Lista com marcadores (-)">
+        • Lista
+      </button>
+      <button type="button" class="btn-ferramenta" (click)="inserirFormatacao('citacao')" title="Citação ou Teorema (>)">
+        ” Teorema
+      </button>
+    </div>
+
+    <div class="toolbar-grupo">
+      <!-- Atalhos Rápidos LaTeX -->
+      <button
+        type="button"
+        class="btn-ferramenta btn-ferramenta-math"
+        (click)="inserirFormatacao('math-inline')"
+        title="Fórmula na mesma linha ($...$)"
+      >
+        $x$ Inline
+      </button>
+      <button
+        type="button"
+        class="btn-ferramenta btn-ferramenta-math"
+        (click)="inserirFormatacao('math-bloco')"
+        title="Equação destacada ($$...$$)"
+      >
+        $$ Bloco
+      </button>
+
+      <div class="divisor-vertical-toolbar"></div>
+
+      <!-- Upload de Imagem -->
+      <input
+        #inputArquivoImagem
+        type="file"
+        accept="image/*"
+        (change)="onArquivoSelecionado($event)"
+        style="display: none;"
+      />
+      <button
+        type="button"
+        class="btn-ferramenta"
+        (click)="acionarSelecaoImagem()"
+        [disabled]="uploadingImagem"
+        title="Inserir imagem (Upload, arrastar ou colar)"
+      >
+        <app-icon name="image" [size]="13"></app-icon>
+        <span>{{ uploadingImagem ? 'Enviando...' : 'Imagem' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Gaveta Retrátil do MathLive Compositor -->
+  @if (gavetaMathLiveAberta()) {
+    <div class="compositor-painel-retratil">
+      <!-- Abas de Categorias do Teclado -->
+      <div class="compositor-abas">
+        @for (aba of abasCompositor; track aba.id) {
+          <button
+            type="button"
+            class="compositor-aba"
+            [class.ativa]="abaCompositorAtiva === aba.id"
+            (click)="selecionarAba(aba.id)"
+          >
+            <span class="aba-icone">{{ aba.icone }}</span>
+            <span class="aba-rotulo">{{ aba.rotulo }}</span>
+          </button>
+        }
+      </div>
+
+      <!-- Teclado por Abas -->
+      <div class="compositor-teclado">
+        @if (abaCompositorAtiva === 'basico') {
+          <div class="teclado-grid">
+            @for (t of teclasBasico; track t.visual) {
+              <button type="button" class="tecla" (click)="inserirNoCompositor(t.latex)" [title]="t.dica">
+                <span class="tecla-visual">{{ t.visual }}</span>
+              </button>
+            }
+          </div>
+        }
+
+        @if (abaCompositorAtiva === 'calculo') {
+          <div class="teclado-grid">
+            @for (t of teclasCalculo; track t.visual) {
+              <button type="button" class="tecla" [class.tecla-larga]="t.largo" (click)="inserirNoCompositor(t.latex)" [title]="t.dica">
+                <span class="tecla-visual">{{ t.visual }}</span>
+              </button>
+            }
+          </div>
+        }
+
+        @if (abaCompositorAtiva === 'gregas') {
+          <div class="teclado-grid gregas-grid">
+            @for (t of teclasGregas; track t.visual) {
+              <button type="button" class="tecla" (click)="inserirNoCompositor(t.latex)" [title]="t.dica">
+                <span class="tecla-visual grega">{{ t.visual }}</span>
+              </button>
+            }
+          </div>
+        }
+
+        @if (abaCompositorAtiva === 'matrizes') {
+          <div class="teclado-grid">
+            @for (t of teclasMatrizes; track t.visual) {
+              <button type="button" class="tecla tecla-xl" (click)="inserirNoCompositor(t.latex)" [title]="t.dica">
+                <span class="tecla-visual">{{ t.visual }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Campo de Composição WYSIWYG MathLive e Ações -->
+      <div class="compositor-campo">
+        <div class="compositor-mathfield-wrapper">
+          <math-field
+            #mathFieldComposer
+            class="compositor-mathfield"
+          ></math-field>
+        </div>
+        <div class="compositor-acoes">
+          <button
+            type="button"
+            class="btn-compositor-limpar"
+            (click)="limparCompositor()"
+            title="Limpar campo"
+          >
+            <app-icon name="trash" [size]="14"></app-icon>
+          </button>
+          <button
+            type="button"
+            class="btn-inserir-inline"
+            (click)="aplicarCompositorComoInline()"
+            [disabled]="!compositorLatex.trim()"
+            title="Inserir na posição do cursor como fórmula inline ($...$)"
+          >
+            Inserir Inline ($)
+          </button>
+          <button
+            type="button"
+            class="btn-inserir-bloco"
+            (click)="aplicarCompositorComoBloco()"
+            [disabled]="!compositorLatex.trim()"
+            title="Inserir na posição do cursor como equação destacada ($$...$$)"
+          >
+            Inserir Bloco ($$)
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Alerta de Erro de Upload -->
+  @if (erroUpload) {
+    <div class="alerta-upload-erro">
+      <span>{{ erroUpload }}</span>
+      <button type="button" class="btn-fechar-alerta" (click)="fecharAlertaErro()">✕</button>
+    </div>
+  }
+
+  <!-- Área Principal de Redação: Textarea Limpo, Confortável e sem Gutter quebrado -->
+  <div class="campo-edicao-wrapper" [class.drag-over]="dragOver">
+    <textarea
+      #textareaMatematica
+      class="textarea-matematica-fluida"
+      [placeholder]="placeholderMatematica"
+      [ngModel]="conteudo"
+      (ngModelChange)="onConteudoChange($event)"
+      (keydown)="tratarKeydown($event)"
+      (click)="onInteracaoTextareaMatematica()"
+      (keyup)="onInteracaoTextareaMatematica()"
+      (select)="onInteracaoTextareaMatematica()"
+      (paste)="onPasteEditor($event)"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDropEditor($event)"
+      spellcheck="false"
+    ></textarea>
+  </div>
+</div>

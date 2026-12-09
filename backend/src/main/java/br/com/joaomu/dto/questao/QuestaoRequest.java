@@ -1,6 +1,6 @@
 package br.com.joaomu.dto.questao;
 
-import br.com.joaomu.entity.Questao;
+import br.com.joaomu.entity.questao.Questao;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -15,6 +15,8 @@ public record QuestaoRequest(
         String enunciado,
 
         String imagemUrl,
+
+        String anexoPdfUrl,
 
         @NotBlank(message = "A matéria é obrigatória")
         String materia,
@@ -38,6 +40,7 @@ public record QuestaoRequest(
         Questao questao = new Questao();
         questao.setEnunciado(this.enunciado);
         questao.setImagemUrl(this.imagemUrl);
+        questao.setAnexoPdfUrl(this.anexoPdfUrl);
         questao.setMateria(this.materia);
         questao.setAssunto(this.assunto);
         questao.setDificuldade(this.dificuldade != null ? this.dificuldade : 0);

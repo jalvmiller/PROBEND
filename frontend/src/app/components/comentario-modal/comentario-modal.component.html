@@ -1,0 +1,309 @@
+<div class="modal-backdrop" [class.tela-cheia]="expandido()" (click)="onBackdropClick($event)">
+  <div class="modal-card" [class.tela-cheia]="expandido()">
+    <!-- Cabeçalho -->
+    <div class="modal-header">
+      <div class="header-info">
+        <span class="titulo">Comentários · Resolução de <strong>{{ nomeAutorResolucao }}</strong></span>
+      </div>
+      <div class="header-acoes">
+        <button
+          type="button"
+          class="btn-expandir"
+          (click)="alternarTelaCheia()"
+          [title]="expandido() ? 'Restaurar tamanho do modal' : 'Expandir comentários para tela inteira'"
+        >
+          {{ expandido() ? '↙ Restaurar' : '⛶ Tela cheia' }}
+        </button>
+        <button type="button" class="btn-fechar" (click)="fechar.emit()" aria-label="Fechar">&times;</button>
+      </div>
+    </div>
+
+    <!-- Corpo Redimensionável: Resolução (Esquerda) | Divisor | Discussão + Compositor (Direita) -->
+    <div class="modal-body-split" [class.redimensionando]="redimensionando()">
+      <!-- Lateral Esquerda: Resolução em discussão -->
+      @if (resolucao) {
+        <aside class="modal-resolucao-lateral" [style.flex]="'0 0 ' + larguraResolucaoPct() + '%'">
+          <div class="lateral-topo">
+            <span class="lateral-badge">Resolução em discussão</span>
+            <div class="lateral-autor">
+              <app-avatar [usuario]="resolucao.autor" tamanho="mini"></app-avatar>
+              <span class="lateral-autor-nome">{{ resolucao.autor?.nome || resolucao.autor?.username || nomeAutorResolucao }}</span>
+              @if (resolucao.dataCriacao) {
+                <span class="lateral-data">{{ resolucao.dataCriacao | date:'dd/MM/yyyy' }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="lateral-conteudo-scroll">
+            @if (resolucao.conteudo) {
+              <div class="resolucao-texto-lateral" [appKatex]="resolucao.conteudo" [removePagebreaks]="true"></div>
+            }
+
+            @if (resolucao.trechoCodigo) {
+              <div class="resolucao-codigo-lateral">
+                <div class="resolucao-codigo-topo">
+                  <span>{{ resolucao.linguagemCodigo || 'Código' }}</span>
+                </div>
+                <pre class="resolucao-codigo-pre language-{{ linguagemResolucaoNormalizada }}"><code class="language-{{ linguagemResolucaoNormalizada }}" [innerHTML]="resolucao.trechoCodigo | prismHighlight:resolucao.linguagemCodigo"></code></pre>
+              </div>
+            }
+
+            @if (resolucao.arquivoPdfUrl) {
+              <a
+                [href]="resolucao.arquivoPdfUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link-pdf-lateral"
+              >
+                📄 Abrir PDF anexo da resolução
+              </a>
+            }
+          </div>
+        </aside>
+
+        <!-- Divisor Arrastável entre Resolução e Comentários -->
+        <div
+          class="split-resizer-col"
+          appSplitResizer
+          containerSelector=".modal-body-split"
+          [minLeftPct]="20"
+          [maxLeftPct]="65"
+          (resizePct)="larguraResolucaoPct.set($event)"
+          (resizeStart)="redimensionando.set(true)"
+          (resizeEnd)="redimensionando.set(false)"
+          title="Arraste para redimensionar os painéis"
+        >
+          <div class="resizer-linha-v"></div>
+        </div>
+      }
+
+      <!-- Lateral Direita: Cadeia de Comentários + Compositor com Fold -->
+      <section class="modal-comentarios-coluna">
+        <div class="comentarios-subtopo">
+          <span class="subtopo-titulo">Discussão ({{ totalComentarios() }})</span>
+          @if (authService.isAuthenticated()) {
+            <button
+              type="button"
+              class="btn-fold-compositor"
+              (click)="alternarFoldCompositor()"
+              [title]="compositorRecolhido() ? 'Expandir campo de comentário' : 'Recolher campo de comentário'"
+            >
+              <span class="fold-icone">{{ compositorRecolhido() ? '[+]' : '[−]' }}</span>
+              <span>{{ compositorRecolhido() ? 'Expandir editor' : 'Recolher editor' }}</span>
+            </button>
+          } @else {
+            <span class="aviso-login-inline">Faça login para comentar</span>
+          }
+        </div>
+
+        <!-- Lista de Comentários -->
+        <div class="comentarios-lista">
+          @if (carregando()) {
+            <div class="estado-centro">
+              <img src="/algor_logo.svg" alt="Algor" class="spinner algor-logo-amber algor-logo-loader" style="width: 52px; height: 52px;" />
+              <p>Carregando comentários...</p>
+            </div>
+          } @else if (erro()) {
+            <div class="estado-erro">
+              <p>{{ erro() }}</p>
+            </div>
+          } @else if (comentarios().length === 0) {
+            <div class="estado-vazio">
+              <p>Nenhum comentário ainda. Seja o primeiro a comentar esta demonstração!</p>
+            </div>
+          } @else {
+            @for (c of comentarios(); track c.id) {
+              <app-comentario-item
+                [comentario]="c"
+                [nivel]="0"
+                (responder)="enviarComentario($event.conteudo, $event.paiId)"
+                (iniciarResposta)="abrirCompositorResposta($event)"
+              />
+            }
+          }
+        </div>
+
+        <!-- Divisor Horizontal Arrastável (redimensiona altura do compositor) -->
+        @if (authService.isAuthenticated() && !compositorRecolhido()) {
+          <div
+            class="split-resizer-row"
+            (mousedown)="iniciarResizeCompositor($event)"
+            title="Arraste para redimensionar a altura do editor"
+          >
+            <div class="resizer-linha-h"></div>
+          </div>
+
+          <!-- Compositor Sempre Visível (recolhível via botão Fold) -->
+          <div class="modal-footer compositor-aberto" [style.height.px]="alturaCompositorPx()">
+            <form (ngSubmit)="enviarComentario()" class="form-comentario">
+              <!-- Contexto + 3 Modos: Escrever (Markdown) | Matemática | Algoritmo -->
+              <div class="editor-comentario-tabs">
+                <div class="compositor-contexto-badge" [class.resposta]="!!comentarioPaiAlvo()">
+                  @if (comentarioPaiAlvo(); as alvo) {
+                    <span>↩ Respondendo a <strong>@{{ alvo.autorNome }}</strong></span>
+                    <button
+                      type="button"
+                      class="btn-limpar-alvo"
+                      (click)="cancelarAlvoResposta()"
+                      title="Cancelar resposta e voltar para novo comentário"
+                    >
+                      &times;
+                    </button>
+                  } @else {
+                    <span>💬 Novo comentário</span>
+                  }
+                </div>
+
+                <div class="modo-seletor">
+                  <button
+                    type="button"
+                    class="btn-tab-comentario"
+                    [class.ativo]="modoComentario() === 'ESCREVER'"
+                    (click)="modoComentario.set('ESCREVER')"
+                  >
+                    ✎ Escrever
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-tab-comentario"
+                    [class.ativo]="modoComentario() === 'MATEMATICA'"
+                    (click)="modoComentario.set('MATEMATICA')"
+                  >
+                    ∑ Matemática
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-tab-comentario"
+                    [class.ativo]="modoComentario() === 'ALGORITMO'"
+                    (click)="modoComentario.set('ALGORITMO')"
+                  >
+                    &lt;/&gt; Algoritmo
+                  </button>
+                </div>
+
+                @if (modoComentario() === 'ALGORITMO') {
+                  <label class="seletor-linguagem-label">
+                    <select
+                      class="select-linguagem"
+                      [ngModel]="linguagemComentario()"
+                      (ngModelChange)="linguagemComentario.set($event)"
+                      name="linguagemComentario"
+                    >
+                      @for (lang of linguagens; track lang.valor) {
+                        <option [value]="lang.valor">{{ lang.rotulo }}</option>
+                      }
+                    </select>
+                  </label>
+                  <span class="badge-contagem-linhas">
+                    {{ totalLinhasCodigo() }} {{ totalLinhasCodigo() === 1 ? 'linha' : 'linhas' }}
+                  </span>
+                }
+              </div>
+
+              <!-- MODO 1: ESCREVER (Somente Markdown, sem texto mock, split redimensionável) -->
+              @if (modoComentario() === 'ESCREVER') {
+                <div class="comentario-split-container">
+                  <div class="split-pane-col" [style.flex]="'0 0 ' + larguraEditorComentarioPct() + '%'">
+                    <span class="split-pane-rotulo">Markdown</span>
+                    <textarea
+                      [ngModel]="textoMarkdown()"
+                      (ngModelChange)="textoMarkdown.set($event)"
+                      (keydown.control.enter)="enviarComentario()"
+                      name="textoMarkdown"
+                      class="textarea-escrever"
+                      [disabled]="enviando()"
+                    ></textarea>
+                  </div>
+
+                  <div
+                    class="split-resizer-col interno"
+                    appSplitResizer
+                    containerSelector=".comentario-split-container"
+                    [minLeftPct]="25"
+                    [maxLeftPct]="75"
+                    (resizePct)="larguraEditorComentarioPct.set($event)"
+                    (resizeStart)="redimensionando.set(true)"
+                    (resizeEnd)="redimensionando.set(false)"
+                    title="Arraste para redimensionar"
+                  >
+                    <div class="resizer-linha-v"></div>
+                  </div>
+
+                  <div class="split-pane-col pane-preview-col">
+                    <span class="split-pane-rotulo">Prévia</span>
+                    <div class="comentario-previa" [appKatex]="textoMarkdown()"></div>
+                  </div>
+                </div>
+              }
+
+              <!-- MODO 2: MATEMÁTICA (Editor com MathLive retrátil + Prévia KaTeX, split redimensionável) -->
+              @if (modoComentario() === 'MATEMATICA') {
+                <div class="comentario-split-container">
+                  <div class="split-pane-col pane-math-editor" [style.flex]="'0 0 ' + larguraEditorComentarioPct() + '%'">
+                    <app-editor-math-pane
+                      [conteudo]="textoMatematica()"
+                      (conteudoChange)="textoMatematica.set($event)"
+                      placeholderMatematica=""
+                    ></app-editor-math-pane>
+                  </div>
+
+                  <div
+                    class="split-resizer-col interno"
+                    appSplitResizer
+                    containerSelector=".comentario-split-container"
+                    [minLeftPct]="25"
+                    [maxLeftPct]="75"
+                    (resizePct)="larguraEditorComentarioPct.set($event)"
+                    (resizeStart)="redimensionando.set(true)"
+                    (resizeEnd)="redimensionando.set(false)"
+                    title="Arraste para redimensionar"
+                  >
+                    <div class="resizer-linha-v"></div>
+                  </div>
+
+                  <div class="split-pane-col pane-preview-col">
+                    <span class="split-pane-rotulo">Prévia</span>
+                    <div class="comentario-previa" [appKatex]="textoMatematica()"></div>
+                  </div>
+                </div>
+              }
+
+              <!-- MODO 3: ALGORITMO (Painel único com realce de sintaxe + contagem de linhas via CodeMirror) -->
+              @if (modoComentario() === 'ALGORITMO') {
+                <div class="algoritmo-painel-unico">
+                  <app-code-mirror-editor
+                    [value]="codigoComentario()"
+                    [language]="linguagemComentario()"
+                    placeholderText=""
+                    (valueChange)="codigoComentario.set($event)"
+                  ></app-code-mirror-editor>
+                </div>
+              }
+
+              <div class="form-comentario-rodape">
+                <span class="dica-atalho-rodape">
+                  @if (modoComentario() === 'ESCREVER') {
+                    Markdown · Ctrl + Enter envia
+                  } @else if (modoComentario() === 'MATEMATICA') {
+                    MathLive + KaTeX
+                  } @else {
+                    Tab indenta · Realce e contagem de linhas ativos
+                  }
+                </span>
+                <button type="submit" class="btn-enviar" [disabled]="!podeEnviar()">
+                  @if (enviando()) {
+                    Enviando...
+                  } @else if (comentarioPaiAlvo()) {
+                    Publicar resposta
+                  } @else {
+                    Publicar comentário
+                  }
+                </button>
+              </div>
+            </form>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+</div>

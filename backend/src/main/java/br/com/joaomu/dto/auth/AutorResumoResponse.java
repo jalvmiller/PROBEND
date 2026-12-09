@@ -1,6 +1,6 @@
 package br.com.joaomu.dto.auth;
 
-import br.com.joaomu.entity.Usuario;
+import br.com.joaomu.entity.usuario.Usuario;
 
 // DTO público de autor: expõe exclusivamente o username e o avatar
 // inviabilizar vazamento em Response JSON
@@ -15,7 +15,9 @@ public record AutorResumoResponse(
         // funções hashcode, equals e tostring() lidam com os dados de
         // entrada, os valores contidos aqui são imutáveis
         String username,
-        String avatar) {
+        String avatar,
+        boolean especialista,
+        boolean administrador) {
 
     public static AutorResumoResponse fromEntity(Usuario usuario) {
         // o from Entity implementa o padrão Static Factory Method
@@ -33,6 +35,8 @@ public record AutorResumoResponse(
 
         return new AutorResumoResponse(
                 usuario.getUsername(),
-                usuario.getAvatar());
+                usuario.getAvatar(),
+                usuario.isEspecialista(),
+                usuario.isAdministrador());
     }
 }

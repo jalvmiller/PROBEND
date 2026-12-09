@@ -1,0 +1,143 @@
+<article
+  class="card-questao"
+  [ngClass]="cardDificuldadeClasse"
+  (click)="onCardClick()"
+  role="article"
+  [attr.aria-label]="'Questão de ' + questao.materia + (questao.assunto ? ', ' + questao.assunto : '') + ', dificuldade ' + dificuldadeTexto"
+  title="Clique no card para expandir ou recolher o enunciado"
+>
+  <!-- Spotlight Gradient de Dificuldade -->
+  <div class="spotlight-glow" [ngClass]="glowDificuldadeClasse"></div>
+
+  <!-- Linha Superior: Matéria, Assunto, Dificuldade e Status -->
+  <div class="card-topo">
+    <div class="tags-esquerda">
+      @if (questao.materia) {
+        <span class="badge-materia">{{ questao.materia }}</span>
+      }
+      @if (questao.assunto && questao.assunto.toLowerCase() !== questao.materia?.toLowerCase()) {
+        <span class="badge-assunto">{{ questao.assunto }}</span>
+      }
+      <span class="badge-dificuldade" [ngClass]="dificuldadeClasse">
+        {{ dificuldadeTexto }}
+      </span>
+    </div>
+
+    <div class="status-wrapper">
+      @if (questao.solucionada) {
+        <span class="badge-status status-solucionada" title="Problema solucionado pela comunidade">
+          <app-icon name="circle-check" [size]="16" [strokeWidth]="2.5" class="status-icon"></app-icon>
+          <span>Solucionada</span>
+        </span>
+      } @else {
+        <span class="badge-status status-pendente" title="Aguardando demonstração ou resolução técnica">
+          <app-icon name="clock" [size]="16" [strokeWidth]="2.5" class="status-icon"></app-icon>
+          <span>Pendente</span>
+        </span>
+      }
+    </div>
+  </div>
+
+  <!-- Enunciado com KaTeX -->
+  <div
+    class="questao-enunciado"
+    [class.expandido]="isExpandido"
+    [appKatex]="questao.titulo || questao.enunciado"
+  ></div>
+
+  <!-- Indicador sutil de expansão -->
+  <div class="expandir-indicador">
+    @if (isExpandido) {
+      <span class="indicador-texto recolher">Clique para recolher</span>
+    } @else {
+      <span class="indicador-texto expandir">[...] Clique para expandir enunciado</span>
+    }
+  </div>
+
+  <!-- Metadados com Ícones: Autor, Papel, Resoluções e Data de inserção -->
+  <div class="metadados-linha">
+    <div class="meta-item autor-meta">
+      <app-avatar [usuario]="questao.autor" tamanho="circulo"></app-avatar>
+      <span>Autor: <strong class="meta-destaque">{{ questao.autor?.nome || questao.autor?.username || 'Anônimo' }}</strong></span>
+      <app-role-badge [usuario]="questao.autor"></app-role-badge>
+    </div>
+
+    <div class="meta-item">
+      <app-icon name="message-square" [size]="14" class="meta-icon"></app-icon>
+      <span>Resoluções: <strong class="meta-destaque">{{ questao.numeroResolucoes ?? questao.resolucoesCount ?? (questao.resolucoes?.length || 0) }}</strong></span>
+    </div>
+
+    <div class="meta-item">
+      <app-icon name="calendar" [size]="14" class="meta-icon"></app-icon>
+      <span>Inserida em: <strong class="meta-destaque">{{ dataFormatada }}</strong></span>
+    </div>
+  </div>
+
+  <!-- Ações no Rodapé: Upvote, Editar/Excluir (se autor), e Responder -->
+  <div class="acoes-rodape">
+    <div class="acoes-esquerda">
+      <!-- Botão de Upvote -->
+      <button
+        type="button"
+        class="btn-upvote"
+        [class.upvoted]="isUpvoted"
+        (click)="onUpvoteClick($event)"
+        [title]="isUpvoted ? 'Remover Upvote' : 'Dar Upvote'"
+        [attr.aria-pressed]="isUpvoted"
+      >
+        <app-icon
+          name="thumbs-up"
+          [size]="16"
+          [fill]="isUpvoted ? 'currentColor' : 'none'"
+          class="icone-thumbs"
+        ></app-icon>
+        <span>{{ questao.upvotesCount ?? questao.upvotes ?? 0 }}</span>
+      </button>
+
+      <!-- Ações do Autor / Administrador -->
+      @if (isAutor) {
+        <button
+          type="button"
+          class="btn-acao-autor btn-editar"
+          (click)="abrirModalEdicao($event)"
+          title="Editar questão"
+        >
+          <app-icon name="edit" [size]="13"></app-icon>
+          <span>Editar</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn-acao-autor btn-excluir"
+          (click)="onExcluirClick($event)"
+          [disabled]="excluindo()"
+          title="Excluir questão"
+        >
+          <app-icon name="trash" [size]="13"></app-icon>
+          <span>{{ excluindo() ? 'Excluindo...' : 'Excluir' }}</span>
+        </button>
+      }
+    </div>
+
+    <!-- Botão Primário: Responder / Ver Questão -->
+    <a
+      [routerLink]="['/questoes', questao.id]"
+      (click)="$event.stopPropagation()"
+      class="btn-responder"
+      title="Acessar resolução técnica e demonstração completa"
+    >
+      <span>Responder</span>
+      <app-icon name="arrow-right" [size]="13" [strokeWidth]="2.5"></app-icon>
+    </a>
+  </div>
+</article>
+
+<!-- Modal de Edição Rápida da Questão -->
+@if (modalEditAberto()) {
+  <app-questao-edit-modal
+    [questao]="questao"
+    [isOpen]="modalEditAberto()"
+    (fechar)="fecharModalEdicao()"
+    (salvarSucesso)="onSalvarSucesso($event)"
+  ></app-questao-edit-modal>
+}

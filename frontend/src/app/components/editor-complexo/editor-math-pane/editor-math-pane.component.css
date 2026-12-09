@@ -1,0 +1,381 @@
+/* Host ocupa 100% da coluna atribuída pelo splitter e aceita encolher */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+}
+
+.coluna-painel.painel-editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-surface);
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+/* ==========================================================
+   Toolbar Superior Unificada
+   ========================================================== */
+.toolbar-matematica {
+  height: 44px;
+  padding: 0 0.85rem;
+  background-color: var(--bg-surface-raised);
+  border-bottom: 1px solid var(--border-default);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.toolbar-grupo {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.divisor-vertical-toolbar {
+  width: 1px;
+  height: 18px;
+  background-color: var(--border-default);
+  margin: 0 0.25rem;
+  flex-shrink: 0;
+}
+
+/* Botão Toggle da Gaveta MathLive */
+.btn-toggle-mathlive {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm, 6px);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-toggle-mathlive:hover,
+.btn-toggle-mathlive.ativo {
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+  background-color: rgba(245, 158, 11, 0.08);
+}
+
+.icone-sigma {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent-amber);
+}
+
+.seta-indicador {
+  font-size: 0.65rem;
+  opacity: 0.7;
+}
+
+/* Botões de Ação da Toolbar */
+.btn-ferramenta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.5rem;
+  background-color: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-ferramenta:hover {
+  background-color: var(--bg-surface);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+.btn-ferramenta-math {
+  color: var(--accent-amber);
+  background-color: rgba(245, 158, 11, 0.05);
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+.btn-ferramenta-math:hover {
+  background-color: rgba(245, 158, 11, 0.15);
+  border-color: var(--accent-amber);
+}
+
+/* ==========================================================
+   Gaveta Retrátil do MathLive Compositor
+   ========================================================== */
+.compositor-painel-retratil {
+  background-color: var(--bg-surface-raised);
+  border-bottom: 2px solid var(--border-default);
+  flex-shrink: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  animation: slideDown 0.18s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.compositor-abas {
+  display: flex;
+  padding: 0.3rem 0.75rem 0;
+  gap: 0.2rem;
+  border-bottom: 1px solid var(--border-default);
+  background-color: rgba(0, 0, 0, 0.15);
+}
+
+.compositor-aba {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.compositor-aba:hover {
+  color: var(--text-primary);
+}
+
+.compositor-aba.ativa {
+  color: var(--accent-amber);
+  border-bottom-color: var(--accent-amber);
+  background-color: rgba(245, 158, 11, 0.06);
+}
+
+.aba-icone {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+}
+
+/* Teclado Grid */
+.compositor-teclado {
+  padding: 0.65rem 0.85rem;
+}
+
+.teclado-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 0.3rem;
+}
+
+.gregas-grid {
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+}
+
+.tecla {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.tecla:hover {
+  background-color: var(--accent-amber);
+  color: #000;
+  border-color: var(--accent-amber);
+  transform: translateY(-1px);
+}
+
+.tecla.tecla-larga {
+  grid-column: span 2;
+  font-size: 0.82rem;
+  font-family: var(--font-sans);
+}
+
+.tecla.tecla-xl {
+  grid-column: span 2;
+  font-size: 0.82rem;
+}
+
+/* MathField Input e Botões de Aplicação */
+.compositor-campo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem 0.75rem;
+  border-top: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+}
+
+.compositor-mathfield-wrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.compositor-mathfield {
+  width: 100%;
+  min-height: 38px;
+  padding: 0.35rem 0.6rem;
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm, 6px);
+  color: var(--text-primary);
+  font-size: 1.15rem;
+  outline: none;
+}
+
+.compositor-acoes {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-compositor-limpar {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm, 6px);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.btn-compositor-limpar:hover {
+  color: var(--accent-red, #ef4444);
+  border-color: var(--accent-red, #ef4444);
+}
+
+.btn-inserir-inline,
+.btn-inserir-bloco {
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-inserir-inline {
+  background-color: var(--bg-surface-raised);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+}
+
+.btn-inserir-inline:hover:not(:disabled) {
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+}
+
+.btn-inserir-bloco {
+  background-color: var(--accent-amber);
+  border: 1px solid var(--accent-amber);
+  color: #000;
+}
+
+.btn-inserir-bloco:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-inserir-inline:disabled,
+.btn-inserir-bloco:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Alerta de Upload */
+.alerta-upload-erro {
+  padding: 0.5rem 0.85rem;
+  background-color: rgba(239, 68, 68, 0.12);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+  color: var(--accent-red, #ef4444);
+  font-size: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-fechar-alerta {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ==========================================================
+   Textarea Fluido para Redação Acadêmica (Sem Gutter Desalinhado)
+   ========================================================== */
+.campo-edicao-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  height: 100%;
+  background-color: var(--bg-app);
+}
+
+.campo-edicao-wrapper.drag-over {
+  outline: 2px dashed var(--accent-amber);
+  outline-offset: -4px;
+}
+
+.textarea-matematica-fluida {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-size: 1rem;
+  line-height: 1.75;
+  resize: none;
+  box-sizing: border-box;
+  overflow-y: auto;
+  caret-color: var(--accent-amber);
+}
+
+.textarea-matematica-fluida::placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+}
