@@ -1,19 +1,32 @@
 package br.com.joaomu.service.integration;
 
+import br.com.joaomu.dto.questao.IaQuestaoGeradaDto;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class GeminiService {
+
+	// Schema formal enviado no generationConfig.responseSchema da API do Gemini.
+	// Ativa Structured Outputs (constrained decoding): o modelo fica restrito na
+	// geração
+	// de tokens a emitir exatamente estas 7 chaves e seus tipos esperados.
+	private static final Map<String, Object> QUESTAO_RESPONSE_SCHEMA = criarSchemaQuestao();
 
 	// Pega a API Key do arquivo application.properties via anotação
 	@Value("${gemini.api.key:}")
@@ -23,22 +36,82 @@ public class GeminiService {
 	@Value("${gemini.api.model:gemini-2.0-flash}")
 	private String apiModel;
 
-
 	// Inicializa o cliente HTTP com um timeout de 15 segundos, esse cliente é
 	// padrão e vem da biblioteca java.net.http
 	private final HttpClient httpClient = HttpClient.newBuilder()
 			.connectTimeout(Duration.ofSeconds(15))
 			.build();
 
-	// Usa o object Mapper da biblioteca Jackson para serializar o corpo da req e
-	// para analisar a resposta da API do Gemini
-	private final ObjectMapper objectMapper = new ObjectMapper();
+	// ObjectMapper configurado com guardrail estrito: qualquer propriedade
+	// desconhecida
+	// fora do IaQuestaoGeradaDto dispara falha imediata de desserialização.
+	private final ObjectMapper objectMapper;
+
+	// Validador Jakarta Bean Validation injetado pelo Spring para validar a saída
+	// da IA
+	// antes de ela alcançar a camada de domínio ou ser enviada ao frontend.
+	private final Validator validator;
+
+	public GeminiService(Validator validator) {
+		this.validator = validator;
+		this.objectMapper = new ObjectMapper()
+				.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true);
+	}
+
+	// Aplicação do conceito de Schema, prepara o formato de saída para a IA
+	private static Map<String, Object> criarSchemaQuestao() {
+		Map<String, Object> properties = new LinkedHashMap<>();
+		properties.put("enunciado", Map.of(
+				"type", "STRING",
+				"description",
+				"Texto do enunciado da questão em português com Markdown e equações em LaTeX ($...$ ou $$...$$)."));
+		properties.put("materia", Map.of(
+				"type", "STRING",
+				"description",
+				"Nome da matéria principal (ex: Matemática, Física, Java, Banco de Dados, Algoritmos)."));
+		properties.put("assunto", Map.of(
+				"type", "STRING",
+				"description",
+				"Nome do assunto específico da matéria (ex: Derivadas, Leis de Newton, Orientação a Objetos, Joins)."));
+		properties.put("dificuldade", Map.of(
+				"type", "INTEGER",
+				"description",
+				"Nível de dificuldade: 0 (Fácil), 1 (Médio) ou 2 (Difícil). Se for 2, a fonte é obrigatória."));
+		properties.put("fonte", Map.of(
+				"type", "STRING",
+				"description",
+				"Fonte da questão. Use 'Gerado por Gemini' se for criação do zero, ou indique a fonte sugerida."));
+		properties.put("trechoCodigo", Map.of(
+				"type", "STRING",
+				"description",
+				"Código-fonte da questão se envolver programação ou algoritmos; caso contrário, string vazia."));
+		properties.put("linguagemCodigo", Map.of(
+				"type", "STRING",
+				"description",
+				"Nome da linguagem em letras minúsculas (java, python, sql, etc.) se trechoCodigo for preenchido; caso contrário, string vazia."));
+
+		Map<String, Object> schema = new LinkedHashMap<>();
+		schema.put("type", "OBJECT");
+		schema.put("properties", properties);
+		schema.put("required", List.of(
+				"enunciado",
+				"materia",
+				"assunto",
+				"dificuldade",
+				"fonte",
+				"trechoCodigo",
+				"linguagemCodigo"));
+		return schema;
+	}
 
 	/**
 	 * Gera uma sugestão estruturada de questão com base em uma ideia geral do
-	 * usuário e, opcionalmente, em um rascunho existente
+	 * usuário e, opcionalmente, em um rascunho existente.
+	 *
+	 * Retorna um DTO validado (IaQuestaoGeradaDto) — nunca JSON cru nem entidade
+	 * JPA.
 	 */
-	public String gerarSugestaoQuestao(String promptUsuario, String rascunhoEnunciado) {
+	public IaQuestaoGeradaDto gerarSugestaoQuestao(String promptUsuario, String rascunhoEnunciado) {
 		if (apiKey == null || apiKey.isBlank()) {
 			throw new IllegalStateException(
 					"API Key do Gemini não configurada. Por favor, defina a variável de ambiente GEMINI_API_KEY");
@@ -47,72 +120,28 @@ public class GeminiService {
 		String instrucoesPrompt = """
 				Você é um professor e elaborador de questões acadêmicas para o PROBEND, um sistema de questões de exatas e programação.
 				Sua tarefa é elaborar ou aprimorar uma questão com base nas instruções do usuário.
-				A resposta DEVE ser exclusivamente um objeto JSON válido correspondente ao esquema abaixo.
-				IMPORTANTE: Não retorne blocos de código markdown como ```json ... ``` ou qualquer texto explicativo antes ou depois. Retorne apenas o JSON puro para que possa ser parseado.
-
-				Esquema JSON:
-				{
-				  "enunciado": "Texto do enunciado da questão em português. Use markdown para formatação. Para equações matemáticas e símbolos, utilize fórmulas em LaTeX delimitadas por $ para inline (ex: $x^2 = 4$) ou $$ para blocos destacados (ex: $$\\int x dx$$).",
-				  "materia": "Nome da matéria principal (ex: Matemática, Física, Java, Banco de Dados, Algoritmos, etc.)",
-				  "assunto": "Nome do assunto específico da matéria (ex: Derivadas, Leis de Newton, Orientação a Objetos, Joins, Loops, etc.)",
-				  "dificuldade": 0 (para Fácil), 1 (para Médio) ou 2 (para Difícil). Regra: se dificuldade for 2, a fonte DEVE ser preenchida obrigatoriamente.,
-				  "fonte": "Fonte da questão. Use 'Gerado por Gemini' se for criação do zero, ou indique uma fonte se sugerida pelo usuário.",
-				  "trechoCodigo": "Código-fonte da questão se envolver programação ou algoritmos. Deixe em branco se for apenas teórica ou de exatas tradicionais.",
-				  "linguagemCodigo": "Nome da linguagem em letras minúsculas (ex: java, python, javascript, sql, cpp, etc.) se trechoCodigo for preenchido, caso contrário deixe em branco."
-				}
+				Regras obrigatórias de conteúdo:
+				- Escreva o enunciado em português usando Markdown para formatação.
+				- Para equações matemáticas e símbolos, utilize fórmulas em LaTeX delimitadas por $ para inline (ex: $x^2 = 4$) ou $$ para blocos destacados (ex: $$\\int x dx$$).
+				- Defina dificuldade como 0 (Fácil), 1 (Médio) ou 2 (Difícil).
+				- Se dificuldade for 2, preencha o campo fonte obrigatoriamente (ex: 'Gerado por Gemini').
+				- Preencha trechoCodigo e linguagemCodigo (em minúsculas) apenas se envolver programação; caso contrário, deixe ambos como string vazia "".
 				""";
 
-		// une o promptUsuario com o rascunhoEnunciado
+		// Une o promptUsuario com o rascunhoEnunciado
 		String entradaUsuario = "\n\nIdeia/Prompt do Usuário: " + promptUsuario;
 		if (rascunhoEnunciado != null && !rascunhoEnunciado.isBlank()) {
 			entradaUsuario += "\nRascunho do Enunciado Atual para Aprimoramento: " + rascunhoEnunciado;
 		}
 
-		// União do prompt base com as entradas do usuário
 		String promptCompleto = instrucoesPrompt + entradaUsuario;
 
 		try {
 			String url = "https://generativelanguage.googleapis.com/v1beta/models/" + apiModel + ":generateContent";
-			// Monta a URL que será enviada para a API do Gemini
-			// utiliza o endpoint oficial da Google API Studio para o modelo 1.5 do gemini,
-			// passando a key via variável apiKey
 
-			// Monta o corpo da requisição que será enviada para a API do Gemini
-			// promptCompleto é a união do prompt base com a entrada do usuário
-			// requestBody é um Map que representa o corpo da requisição que
-			// será enviada para a API do Gemini
-			// jsonPayload é uma string que representa o corpo da requisição que
-			// será enviada para a API do Gemini
-			// request é um HttpRequest que representa a requisição que será
-			// enviada para a API do Gemini
-			// a constante response é uma HttpResponse que representa a resposta que será
-			// enviada pela API do Gemini
-			Map<String, Object> requestBody = Map.of(
-					"contents", List.of(
-							Map.of("parts", List.of(
-									Map.of("text", promptCompleto)))),
-					"generationConfig", Map.of(
-							"responseMimeType", "application/json"));
-			// Estrutura:
-			// Map(
-			// "contents", List.of(
-			// Map.of("parts", List.of(
-			// Map.of("text", promptCompleto))))),
-			// "generationConfig", Map.of(
-			// "responseMimeType", "application/json"));
-			// Sendo que o responseMimeType é "application/json" no campo generationConfig,
-			// então o corpo da resposta será um JSON
-
+			Map<String, Object> requestBody = construirRequestBody(promptCompleto);
 			String jsonPayload = objectMapper.writeValueAsString(requestBody);
 
-			// O método HttpRequest.newBuilder() cria um construtor de requisições HTTP
-			// padrão Builder do java.net.http.HttpRequest
-			// O método uri(URI.create(url)) define a URL da requisição
-			// O método header("Content-Type", "application/json") define o cabeçalho
-			// da requisição, indicando envio de JSON
-			// O método POST(HttpRequest.BodyPublishers.ofString(jsonPayload)) define o
-			// corpo da requisição e insere o JSON convertido em String
-			// O método timeout(Duration.ofSeconds(30)) define o timeout da requisição
 			HttpRequest request = HttpRequest.newBuilder()
 					.uri(URI.create(url))
 					.header("Content-Type", "application/json")
@@ -121,51 +150,86 @@ public class GeminiService {
 					.timeout(Duration.ofSeconds(30))
 					.build();
 
-			// envio de forma síncrona a requisição criada e aguarda a resposta
-			// do servidor do Gemini, salvando em uma String
 			HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-			// STATUS 200 -> obtém o corpo da resposta (response.body())
-			// invoca o método auxiliar extrairTextoDaResposta()
-			// invoca o método auxiliar limparMarkdownJson() para limpar o markdown do JSON
-			// para que o JSON possa ser parseado pelo objectMapper.readTree()
-			// e enviado de volta para o frontend
 			if (response.statusCode() == 200) {
 				String responseBody = response.body();
 				String rawText = extrairTextoDaResposta(responseBody);
-				return limparMarkdownJson(rawText);
+				return parsearEValidarSaidaIa(rawText);
 			} else {
 				throw new RuntimeException("Falha na chamada da API do Gemini. Status HTTP: " + response.statusCode());
 			}
 
+		} catch (IllegalStateException e) {
+			throw e;
 		} catch (Exception e) {
 			throw new RuntimeException("Erro ao conectar ou ler dados da API do Gemini: " + e.getMessage(), e);
 		}
 	}
 
-	// método para extrair o texto da resposta da API do Gemini
-	// candidates -> [0] -> content -> parts -> [0] -> text, essa é a árvore JSON
-	// retornada pela API do Gemini.
-	// Essa árvore representa o conteúdo gerado pelo modelo Gemini
+	/**
+	 * Monta o corpo da requisição para o endpoint generateContent do Gemini
+	 * com Structured Outputs habilitado (responseMimeType + responseSchema).
+	 */
+	Map<String, Object> construirRequestBody(String promptCompleto) {
+		Map<String, Object> generationConfig = new LinkedHashMap<>();
+		generationConfig.put("responseMimeType", "application/json");
+		generationConfig.put("responseSchema", QUESTAO_RESPONSE_SCHEMA);
+
+		return Map.of(
+				"contents", List.of(
+						Map.of("parts", List.of(
+								Map.of("text", promptCompleto)))),
+				"generationConfig", generationConfig);
+	}
+
+	/**
+	 * Guardrail de saída da IA:
+	 * 1. Limpa marcações defensivas de markdown caso apareçam.
+	 * 2. Desserializa estritamente para IaQuestaoGeradaDto (rejeitando campos não
+	 * permitidos).
+	 * 3. Executa Jakarta Bean Validation e regras mínimas de integridade.
+	 */
+	public IaQuestaoGeradaDto parsearEValidarSaidaIa(String rawText) {
+		String jsonLimpo = limparMarkdownJson(rawText);
+		IaQuestaoGeradaDto dto;
+		try {
+			dto = objectMapper.readValue(jsonLimpo, IaQuestaoGeradaDto.class);
+		} catch (Exception e) {
+			throw new IllegalStateException(
+					"A resposta da IA violou o contrato estruturado esperado: " + e.getMessage(), e);
+		}
+
+		Set<ConstraintViolation<IaQuestaoGeradaDto>> violacoes = validator.validate(dto);
+		if (!violacoes.isEmpty()) {
+			String detalhes = violacoes.stream()
+					.map(v -> v.getPropertyPath() + ": " + v.getMessage())
+					.sorted()
+					.collect(Collectors.joining("; "));
+			throw new IllegalStateException("A resposta da IA não passou na validação de contrato: " + detalhes);
+		}
+
+		if (dto.dificuldade() == 2 && (dto.fonte() == null || dto.fonte().isBlank())) {
+			throw new IllegalStateException(
+					"A resposta da IA não passou na validação de domínio: questões de dificuldade 2 exigem fonte preenchida.");
+		}
+
+		return dto;
+	}
+
+	// Extrai candidates[0].content.parts[0].text da resposta da API do Gemini
 	private String extrairTextoDaResposta(String responseBody) throws Exception {
-		// O objectMapper.readTree(responseBody) converte o JSON retornado pela API do
-		// Gemini em uma árvore JSON
 		var rootNode = objectMapper.readTree(responseBody);
-		// O path("candidates") seleciona o nó "candidates" da árvore JSON
 		return rootNode.path("candidates")
-				// O get(0) seleciona o primeiro elemento da lista "candidates"
 				.get(0)
-				// O path("content") seleciona o nó "content" do primeiro elemento da lista
-				// "candidates"
 				.path("content")
 				.path("parts")
 				.get(0)
 				.path("text")
-				// O asText() converte o nó "text" em uma string
 				.asText();
 	}
 
-	// método para limpar o markdown do json
+	// Sanitização defensiva caso algum modelo retorne delimitadores markdown
 	private String limparMarkdownJson(String text) {
 		if (text == null)
 			return "{}";
