@@ -1,29 +1,40 @@
 <div align="center">
 
-# 🎓 Algor _(anteriormente: PROBEND)_
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg">
+  <img alt="Algor (antigo PROBEND) — Plataforma Full-Stack de Matemática e Algoritmos" src="docs/assets/banner-dark.svg" width="100%">
+</picture>
 
-**Plataforma colaborativa full-stack para criação, resolução e estudo de questões de Matemática e Algoritmos.**
+<br><br>
 
-![Java](https://img.shields.io/badge/Java%2021-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot%203-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![Angular](https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL%208.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white)
-![MinIO](https://img.shields.io/badge/MinIO%20S3-C42C23?style=for-the-badge&logo=minio&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Java 21](https://img.shields.io/badge/Java%2021-151b23?style=for-the-badge&logo=openjdk&logoColor=f59e0b)
+![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot%203-151b23?style=for-the-badge&logo=springboot&logoColor=6DB33F)
+![Angular](https://img.shields.io/badge/Angular-151b23?style=for-the-badge&logo=angular&logoColor=DD0031)
+![MySQL 8](https://img.shields.io/badge/MySQL%208.0-151b23?style=for-the-badge&logo=mysql&logoColor=38bdf8)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ-151b23?style=for-the-badge&logo=rabbitmq&logoColor=FF6600)
+![MinIO S3](https://img.shields.io/badge/MinIO%20S3-151b23?style=for-the-badge&logo=minio&logoColor=C42C23)
+![Docker](https://img.shields.io/badge/Docker-151b23?style=for-the-badge&logo=docker&logoColor=2496ED)
 
-[![Kanban & Backlog](https://img.shields.io/badge/GitHub_Projects-Kanban_%26_Backlog-238636?style=for-the-badge&logo=github&logoColor=white)](https://github.com/users/jalvmiller/projects/3/views/1)
-[![Decisões de Arquitetura](https://img.shields.io/badge/Arquitetura-Decisões-6f42c1?style=for-the-badge)](#decisoes-de-arquitetura)
+[Kanban & Backlog](https://github.com/users/jalvmiller/projects/3/views/1) ·
+[Destaques Técnicos](#destaques-de-engenharia) ·
+[Arquitetura](#fluxo-arquitetural) ·
+[Como Executar](#como-executar) ·
+[Decisões](#decisoes-de-arquitetura)
 
 </div>
 
-## ✨ Principais Funcionalidades
+## ✨Principais Funcionalidades
 
-- **Questões & Resoluções:** Criação, edição, filtros avançados, upvotes, anexos em PDF, marcação de resolução aceita e renderização de fórmulas matemáticas (LaTeX) e trechos de código.
+- **Questões & Resoluções:** Criação, edição, filtros profundos, upvotes, anexos em PDF, marcação de resolução aceita e renderização de LaTeX e código.
 - **Assistente de IA (Gemini):** Sugestão e geração estruturada de questões com formatação matemática automática e validação de contrato.
 - **Trilhas de Aprendizagem:** Catálogo de trilhas com HUD de acompanhamento ativo, cálculo automático de progresso e navegação contextual entre questões.
-- **Repositórios & Grupos de Estudo:** Organização de repositórios públicos/privados de questões e trilhas, grupos colaborativos com convite por código e acompanhamento de progresso.
-- **Discussões & Perfil:** Comentários em árvore (estilo Reddit) com editor multimodal, histórico de atividades e personalização de perfil com avatar.
+- **Repositórios & Grupos de Estudo:** Repositórios públicos/privados de questões e trilhas, grupos colaborativos com convite por código e acompanhamento de progresso.
+- **Discussões & Perfil:** Comentários aninhados em árvore (estilo Reddit) com editor multimodal, histórico de atividades e perfil com avatar.
+
+## Login Default para Demonstração
+
+> A aplicação inclui um Login Default em **Modo Visitante** para testes.
 
 ## 🛠️ Stack
 
